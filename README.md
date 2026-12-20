@@ -7,7 +7,7 @@
 
 Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.1
 
-[Windows builds](https://github.com/vladimirstankovic/ai-quota-monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-1.md)
+[Download](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) · [Windows builds](https://github.com/vladimirstankovic/AI-Quota-Monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-1.md)
 </div>
 
 ![Windows dashboard showing sample ChatGPT and Claude quotas](docs/dashboard.png)
@@ -16,9 +16,9 @@ Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.1
 
 ## Try the beta
 
-This is a testing build. The installer and executable are **unsigned**. Windows may show an unknown publisher warning. Check the source and file hashes before running anything. Keep Windows security protections enabled.
+This is a testing build. The installer and executable are **unsigned**. Windows may show an unknown publisher warning. See the [code signing policy](CODE_SIGNING.md). Check the source and file hashes before running anything. Keep Windows security protections enabled.
 
-1. Open [Windows builds](https://github.com/vladimirstankovic/ai-quota-monitor/actions/workflows/windows.yml), select a successful Beta 1 run and download **windows-x64-preview** under Artifacts. This requires GitHub access. Extract the outer archive.
+1. Open the [v1.0.0-beta.1 release](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) and download the package you want under Assets. No GitHub account is needed. Also download `SHA256SUMS.txt` to verify the files.
 2. Pick **one** package below. Close any running monitor using **Exit** before upgrading. Clicking × normally leaves it running.
 3. Choose your language and services. Confirm the full path to your trusted Codex CLI if prompted. Neither Python nor a separate API key is required.
 
@@ -58,7 +58,7 @@ The ring shows the percentage **remaining** in the five-hour window. The bar sho
 
 ## Verify or build
 
-From PowerShell in the extracted artifact folder, compare the file hashes against SHA256SUMS.txt.
+From PowerShell in the folder with the downloaded files, compare the file hashes against SHA256SUMS.txt.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -Path .\*.exe, .\*.zip
