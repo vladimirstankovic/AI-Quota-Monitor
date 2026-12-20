@@ -8,6 +8,7 @@ partial class Monitor5 {
  void PreviewTest(){
   string previous=locale;
   Directory.CreateDirectory("previews");
+  if(!Configure(true))throw new Exception("Setup preview");
   source="Claude Desktop";info="Pročitano iz Claude Desktopa";s.allowed=true;
   foreach(string language in new[]{"sr","en"}){
    foreach(string mode in new[]{"both","claude","codex"}){

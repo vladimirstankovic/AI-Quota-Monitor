@@ -28,7 +28,7 @@ try{
  $previewFolder=Join-Path $root 'build\previews'
  New-Item -ItemType Directory -Force -Path $previewFolder | Out-Null
  Copy-Item "$work\TestData\previews\*.png" -Destination $previewFolder -Force
- $name='AI-Quota-Monitor-1.0.0-alpha.2'
+ $name='AI-Quota-Monitor-1.0.0-alpha.3'
  $portable=Join-Path $root 'build\portable'
  New-Item -ItemType Directory -Path $portable -Force | Out-Null
  $files=@('AIQuotaMonitor.exe','clock.ico','START.txt')

@@ -1,3 +1,7 @@
+# 1.0.0-alpha.3 — setup preview
+
+Redesigned bilingual provider selection with local history controls and two Windows setup previews.
+
 # 1.0.0-alpha.2 — interface preview
 
 English and Serbian (Latin) UI, saved language selection, single-provider layout, history empty state and twelve Windows-rendered layout checks with synthetic data.

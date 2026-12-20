@@ -27,58 +27,122 @@ partial class Monitor5 {
  Preferences pref=new Preferences();
  const string config="preferences.json";
  bool editing;
- bool Configure(){
+ bool Configure(bool preview=false){
   if(editing || busy || scanning){
    MessageBox.Show(L("Sačekaj završetak provere i pokušaj ponovo."));return false;
   }
   editing=true;
   try{
    using(Form f=new Form()){
-    f.Text=L("AI Quota Monitor  •  Izbor servisa");
-    f.Font=new Font("Segoe UI",10);f.StartPosition=FormStartPosition.CenterScreen;
-    f.ClientSize=new Size(594,431);f.BackColor=baseBg;f.ForeColor=ink;f.AutoScaleMode=AutoScaleMode.None;f.FormBorderStyle=FormBorderStyle.FixedDialog;
-    f.MaximizeBox=false;f.MinimizeBox=false;
-    CheckBox a=new CheckBox{Text=L("ChatGPT / Codex   •   prijava preko ChatGPT pretplate"),Checked=pref.Codex};
-    TextBox path=new TextBox{Text=String.IsNullOrEmpty(pref.Cli)?Preferences.FindCli():pref.Cli,ReadOnly=true};
-    Button browse=new Button{Text=L("Pronađi CLI")};
-    CheckBox b=new CheckBox{Text=L("Claude   •   eksperimentalno, ručni unos ili Desktop"),Checked=pref.Claude};
-    CheckBox scan=new CheckBox{Text=L("Očitavaj otvoreni Claude Desktop → Settings → Usage"),Checked=pref.Scan};
-    CheckBox hist=new CheckBox{Text=L("Čuvaj lokalnu istoriju promena procenata"),Checked=pref.History};
-    Label msg=new Label{Text=L("Odaberi jedan ili oba servisa. Proveri putanju do svog zvaničnog codex.exe pre uključivanja. Aplikacija ne instalira CLI i ne šalje poruke modelima.")};
-    Button ok=new Button{Text=L("Sačuvaj")};Button cancel=new Button{Text=L("Odustani"),DialogResult=DialogResult.Cancel};
-    a.SetBounds(20,12,550,31);path.SetBounds(22,51,424,30);browse.SetBounds(454,47,117,33);
-    b.SetBounds(20,100,550,30);scan.SetBounds(42,134,530,30);hist.SetBounds(20,185,550,30);
-    msg.SetBounds(20,232,550,70);ok.SetBounds(454,312,117,36);cancel.SetBounds(330,312,117,36);
-    f.Controls.AddRange(new Control[]{a,path,browse,b,scan,hist,msg,ok,cancel});
-    foreach(Control control in f.Controls)control.Top+=59;
-    Label title=new Label{Text="Language  /  Jezik",AutoSize=true,Left=21,Top=21};
-    ComboBox lang=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Left=328,Top=16,Width=240};
+    using(ToolTip hint=new ToolTip())
+    using(Font normal=new Font("Segoe UI",14,GraphicsUnit.Pixel))
+    using(Font strong=new Font("Segoe UI",17,FontStyle.Bold,GraphicsUnit.Pixel))
+    using(Font heading=new Font("Segoe UI",25,FontStyle.Bold,GraphicsUnit.Pixel)){
+    f.Font=normal;f.StartPosition=FormStartPosition.CenterScreen;
+    f.AutoScaleMode=AutoScaleMode.None;f.ClientSize=new Size(648,551);
+    f.BackColor=baseBg;f.ForeColor=ink;f.FormBorderStyle=FormBorderStyle.FixedDialog;
+    f.MaximizeBox=f.MinimizeBox=false;f.Icon=Icon;
+    bool initial=preview || !(pref.Claude || pref.Codex);
+    ComboBox lang=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Language / Jezik"};
     lang.Items.AddRange(new object[]{"English","Srpski (latinica)"});
-    f.Controls.Add(title);f.Controls.Add(lang);
-    string original=locale;
-    lang.SelectedIndexChanged+=delegate{
-     locale=lang.SelectedIndex==1?"sr":"en";
-     f.Text=L("AI Quota Monitor  •  Izbor servisa");
-     a.Text=L("ChatGPT / Codex   •   prijava preko ChatGPT pretplate");
-     browse.Text=L("Pronađi CLI");b.Text=L("Claude   •   eksperimentalno, ručni unos ili Desktop");
-     scan.Text=L("Očitavaj otvoreni Claude Desktop → Settings → Usage");
-     hist.Text=L("Čuvaj lokalnu istoriju promena procenata");
-     msg.Text=L("Odaberi jedan ili oba servisa. Proveri putanju do svog zvaničnog codex.exe pre uključivanja. Aplikacija ne instalira CLI i ne šalje poruke modelima.");
-     ok.Text=L("Sačuvaj");cancel.Text=L("Odustani");
+    Label title=new Label{Font=heading},intro=new Label{ForeColor=sub},caption=new Label{ForeColor=sub};
+    CheckBox a=new CheckBox{Text="ChatGPT / Codex",Font=strong,Checked=pref.Codex};
+    CheckBox b=new CheckBox{Text="Claude",Font=strong,Checked=pref.Claude};
+    Label desc=new Label{ForeColor=sub},manual=new Label{ForeColor=sub};
+    Label badge=new Label{ForeColor=Hex("89430B"),BackColor=Hex("FFF0CF"),TextAlign=ContentAlignment.MiddleCenter};
+    string cli=preview?@"C:\Programs\Codex\codex.exe":String.IsNullOrEmpty(pref.Cli)?Preferences.FindCli():pref.Cli;
+    LinkLabel location=new LinkLabel{LinkColor=blue,ActiveLinkColor=ink,TextAlign=ContentAlignment.MiddleLeft};
+    Button browse=new Button(),ok=new Button(),cancel=new Button{DialogResult=DialogResult.Cancel};
+    CheckBox scan=new CheckBox{Checked=pref.Scan},hist=new CheckBox{Checked=pref.History};
+    Label msg=new Label{ForeColor=sub};
+    Action<Control,int,int,int,int> add=delegate(Control c,int x,int y,int w,int h){
+     c.SetBounds(x,y,w,h);f.Controls.Add(c);
+     if(y>=100 && y<462 && c!=badge)c.BackColor=Color.White;
     };
+    add(title,21,16,427,39);add(intro,23,60,431,28);
+    add(caption,460,18,163,22);add(lang,461,43,163,30);
+    add(a,96,112,350,31);add(desc,95,147,505,23);
+    add(location,95,175,378,32);add(browse,480,174,122,34);
+    add(b,96,245,215,31);add(badge,454,248,148,26);
+    add(manual,95,279,512,24);add(scan,98,305,513,31);
+    add(hist,42,373,560,29);add(msg,59,405,539,42);
+    add(cancel,321,483,118,41);add(ok,451,483,173,41);
+    foreach(Button btn in new[]{browse,cancel,ok}){
+     btn.FlatStyle=FlatStyle.Flat;btn.FlatAppearance.BorderColor=btn==ok?blue:Hex("BCCFE7");
+     btn.BackColor=btn==ok?blue:Color.White;btn.ForeColor=btn==ok?Color.White:blue;
+     btn.Cursor=Cursors.Hand;
+    }
+    f.Paint+=delegate(object sender,PaintEventArgs e){
+     Graphics g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+     foreach(int y in new[]{100,233,361}){
+      int h=y==100?120:y==233?115:97;
+      Round(g,(y==100 && a.Checked)||(y==233 && b.Checked)?Hex("87B5EB"):Hex("CFDFF1"),22,y,604,h,15);
+      Round(g,Color.White,23,y+1,602,h-2,14);
+     }
+     Logo(g,41,119,false,40);Logo(g,41,252,true,40);
+    };
+    string original=locale;
+    Action refresh=delegate{
+     bool sr=locale=="sr";
+     bool found=preview || Preferences.Valid(cli);
+     f.Text="AI Quota Monitor";
+     title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):L("Jezik i servisi");
+     intro.Text=sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
+     caption.Text=sr?"Jezik":"Language";
+     desc.Text=sr?"Koristi postojeću prijavu u Codex CLI preko ChatGPT pretplate.":"Uses your existing ChatGPT subscription sign-in in Codex CLI.";
+     location.Text=found?(sr?"Codex CLI je pronađen  ·  Proveri putanju":"Codex CLI found  ·  Review path"):(sr?"Pronađi zvanični codex.exe":"Locate the official codex.exe");
+     hint.SetToolTip(location,cli);
+     browse.Text=found?(sr?"Promeni…":"Change…"):L("Pronađi CLI");
+     badge.Text=sr?"Eksperimentalno":"Experimental";
+     manual.Text=sr?"Podatke možeš uneti ručno ili očitati iz Claude Desktopa.":"Enter usage manually or read it from Claude Desktop.";
+     scan.Text=L("Očitavaj otvoreni Claude Desktop → Settings → Usage");scan.Enabled=b.Checked;
+     hist.Text=L("Čuvaj lokalnu istoriju promena procenata");
+     msg.Text=sr?"Aplikacija ne šalje poruke modelima. Istorija ostaje na ovom računaru.":"The app sends no prompts to models. Usage history stays on this PC.";
+     ok.Text=initial?(sr?"Pokreni praćenje":"Start monitoring"):L("Sačuvaj");
+     ok.Enabled=a.Checked||b.Checked;ok.BackColor=ok.Enabled?blue:track;
+     cancel.Text=L("Odustani");f.Invalidate();
+    };
+    location.LinkClicked+=delegate{
+     if(String.IsNullOrEmpty(cli))browse.PerformClick();
+     else MessageBox.Show(f,cli,"Codex CLI");
+    };
+    lang.SelectedIndexChanged+=delegate{locale=lang.SelectedIndex==1?"sr":"en";refresh();};
+    a.CheckedChanged+=delegate{refresh();};b.CheckedChanged+=delegate{refresh();};
     lang.SelectedIndex=pref.Language=="sr"?1:0;
     f.FormClosed+=delegate{if(f.DialogResult!=DialogResult.OK)locale=original;};
-    f.AcceptButton=ok;f.CancelButton=cancel;scan.Enabled=b.Checked;
-    b.CheckedChanged+=delegate{scan.Enabled=b.Checked;};
+    f.AcceptButton=ok;f.CancelButton=cancel;
+    if(preview){
+     f.FormBorderStyle=FormBorderStyle.None;
+     try{
+      a.Checked=b.Checked=false;
+      if(ok.Enabled||scan.Enabled)throw new Exception("Empty selection");
+      a.Checked=true;if(!ok.Enabled||scan.Enabled)throw new Exception("Codex only");
+      a.Checked=false;b.Checked=true;if(!ok.Enabled||!scan.Enabled)throw new Exception("Claude only");
+      a.Checked=true;
+      foreach(int index in new[]{0,1}){
+       lang.SelectedIndex=index;
+       foreach(Control c in f.Controls){
+        if(!f.ClientRectangle.Contains(c.Bounds))throw new Exception("Setup bounds");
+        foreach(Control d in f.Controls)if(c!=d && c.Bounds.IntersectsWith(d.Bounds))throw new Exception("Setup overlap");
+       }
+       using(Bitmap image=new Bitmap(f.Width,f.Height)){
+        f.DrawToBitmap(image,new Rectangle(Point.Empty,f.Size));
+        using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,551),image.PixelFormat))
+         client.Save(Path.Combine("previews",locale+"-setup.png"),System.Drawing.Imaging.ImageFormat.Png);
+       }
+      }
+      return true;
+     }finally{locale=original;}
+    }
     browse.Click+=delegate{
      using(OpenFileDialog choose=new OpenFileDialog{Filter="Codex CLI|codex.exe",RestoreDirectory=true}){
-      if(choose.ShowDialog(f)==DialogResult.OK){path.Text=choose.FileName;a.Checked=true;}
+      if(choose.ShowDialog(f)==DialogResult.OK){cli=choose.FileName;a.Checked=true;refresh();}
      }
     };
     ok.Click+=delegate{
      if(!a.Checked && !b.Checked){MessageBox.Show(L("Odaberi bar jedan servis."));return;}
-     if(a.Checked && !Preferences.Valid(path.Text)){MessageBox.Show(L("Pronađi zvanični codex.exe ili isključi ChatGPT."));return;}
-     Preferences next=new Preferences{Language=locale,Codex=a.Checked,Claude=b.Checked,Scan=b.Checked && scan.Checked,History=hist.Checked,Cli=a.Checked?path.Text:""};
+     if(a.Checked && !Preferences.Valid(cli)){MessageBox.Show(L("Pronađi zvanični codex.exe ili isključi ChatGPT."));return;}
+     Preferences next=new Preferences{Language=locale,Codex=a.Checked,Claude=b.Checked,Scan=b.Checked && scan.Checked,History=hist.Checked,Cli=a.Checked?cli:""};
      try{
       File.WriteAllText(config+".tmp",new JavaScriptSerializer().Serialize(next));
       if(File.Exists(config))File.Replace(config+".tmp",config,null);else File.Move(config+".tmp",config);
@@ -87,6 +151,7 @@ partial class Monitor5 {
     };
     if(f.ShowDialog()!=DialogResult.OK)return false;
     due=nextCheck=scanDue=0;return true;
+    }
    }
   }finally{editing=false;}
  }

@@ -67,7 +67,7 @@ partial class Monitor5 : Form {
    p.BeginErrorReadLine();
    using(var timer=new System.Threading.Timer(delegate(object o){try{p.Kill();}catch{}},null,35000,-1)){
     try{
-     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-alpha.2"}});
+     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-alpha.3"}});
      p.StandardInput.WriteLine("{\"method\":\"initialized\",\"params\":{}}");
      D account=Val(Call(p,2,"account/read",new{refreshToken=false}),"account") as D;
      if(!object.Equals(Val(account,"type"),"chatgpt"))throw new UnauthorizedAccessException();

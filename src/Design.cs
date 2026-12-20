@@ -193,7 +193,7 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-alpha.2";Icon=new Icon(Path.Combine(root,"clock.ico"));
+  Text="AI Quota Monitor 1.0.0-alpha.3";Icon=new Icon(Path.Combine(root,"clock.ico"));
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
   mute=Tool("",411,22,166,delegate{s.muted=!s.muted;Save();Render();});
