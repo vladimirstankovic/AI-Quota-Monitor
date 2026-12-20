@@ -1,44 +1,74 @@
+<div align="center">
+<img src="src/Brand.svg" width="82" alt="">
+
 # AI Quota Monitor
 
-Windows desktop preview · 1.0.0-alpha.5 · English and Serbian (Latin) interface
+**See how much of your AI quota remains and when it resets.**
 
-Check remaining five-hour and weekly allowances, compare reset times and keep a small window on top. The monitor never sends a prompt to start a session. This independent project is unaffiliated with OpenAI and Anthropic.
+Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.1
 
-**Status** — Source preview. Check the latest Windows workflow for build and clean-machine test results. No public installer is published. Do not distribute the development folder as a ready-to-run release.
+[Windows builds](https://github.com/vladimirstankovic/ai-quota-monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-1.md)
+</div>
 
-## Choose your providers
+![Windows dashboard showing sample ChatGPT and Claude quotas](docs/dashboard.png)
 
-| Provider | Input | Limitations |
+*Windows build with simulated readings. The two percentages belong to separate services.*
+
+## Try the beta
+
+This is a testing build. The installer and executable are **unsigned**. Windows may show an unknown publisher warning. Check the source and file hashes before running anything. Keep Windows security protections enabled.
+
+1. Open [Windows builds](https://github.com/vladimirstankovic/ai-quota-monitor/actions/workflows/windows.yml), select a successful Beta 1 run and download **windows-x64-preview** under Artifacts. This requires GitHub access. Extract the outer archive.
+2. Pick **one** package below. Close any running monitor using **Exit** before upgrading. Clicking × normally leaves it running.
+3. Choose your language and services. Confirm the full path to your trusted Codex CLI if prompted. Neither Python nor a separate API key is required.
+
+| Package | Best for | How to start |
 | --- | --- | --- |
-| ChatGPT / Codex | Locally installed Codex CLI with ChatGPT sign-in | Reads the Codex bucket returned by the App Server. Shared limits depend on the plan. |
-| Claude | Paste the English Usage section manually | The saved snapshot does not refresh itself. |
-| Claude Desktop (experimental) | Explicit opt-in to Windows UI Automation | Requires the English Usage screen to be open and accessible. A UI change can break detection. |
+| Portable ZIP | Trying the app without installing | Extract into a new writable folder and run AIQuotaMonitor.exe. Keep portable.flag beside it. |
+| Setup EXE | Regular use on one Windows account | Run the installer as a standard user. Review desktop and sign-in shortcuts. |
 
-You can enable either service or both. Missing data is shown as a dash. An expired countdown does not confirm that an allowance has renewed. Compare stale values with the official usage view. No model key or Python runtime is required. This alpha does not import the prototype's CLI status-line bridge.
+Requires .NET Framework 4.8. Use an existing provider account for live readings. The monitor does not install provider software or send prompts.
 
-## Test from source on Windows
+## What the numbers mean
 
-1. Use Windows 10 or 11 x64 with Windows PowerShell 5.1 and .NET Framework 4.8, including WPF assemblies. Extract the complete archive into a new writable folder.
-2. Review and run **Test-Portable.cmd** as a standard user. This builds locally, runs offline tests and opens a separate preview. Close the preview before building again.
-3. Pick a language on first launch or change it under Settings → Language and providers. Check the selected Codex executable path before enabling it. For Claude-only mode leave Codex unchecked. Local history and Desktop scanning are off by default.
-4. Exit from the tray menu. Delete the extracted test directory to remove the portable preview and its data. Keep any history you want first.
+The ring shows the percentage **remaining** in the five-hour window. The bar shows the weekly balance. The timer counts down to a reported reset in local time. A timer reaching zero does not confirm a new allowance. Missing data is shown as a dash.
 
-The preview has a separate mutex and data directory from the previous personal build. Close that build during testing to avoid duplicate status reads and reminders.
+| Service | How it works | Limitations |
+| --- | --- | --- |
+| ChatGPT / Codex | Checks the Codex limit bucket via the local Codex App Server about once a minute. Sign in to the official CLI with ChatGPT. | This is not a token counter. Other ChatGPT limits may differ by plan. |
+| Claude Desktop | Optional Windows accessibility scan of the open English **Settings → Usage** screen. | Experimental. Closed, stale or translated screens can prevent updates. |
+| Claude manual | Choose **••• → Paste usage** and paste just the English usage section from Current session through This week. | A snapshot only. No Claude CLI required. |
 
-[Uputstvo na srpskom](docs/START.txt) · [Privacy](PRIVACY.md) · [Test matrix](tests/MANUAL.md)
+## Keep the countdown in view
 
-## Build and package
+![Compact Windows view](docs/mini.png)
 
-Run Windows PowerShell from the repository root. Run `./build.ps1` to build the portable package. For the installer use `./build.ps1 -Installer` with Inno Setup 6 on PATH or in its standard installation folder. Outputs go to **dist**. The build never includes the portable Data directory.
+- Select **Mini view** to pin the timer above other applications. Drag the header to move it.
+- Use **Notifications** to set advance reminders and low-balance thresholds. Test delivery before relying on alerts. They require recent readings and valid reset times. Unchanged Claude data becomes stale after two minutes.
+- Enable local history to see recorded changes. The seven-day chart uses each day's last recorded five-hour balance. Gaps mean no stored reading.
+- Click the version label to open **About**. The system theme follows the main window background only. Dark mode is not included.
 
-The Windows workflow builds on push, pull request or manual dispatch. It uploads a portable ZIP, per-user installer and SHA-256 file as workflow artifacts after smoke testing. No release or remote publication is automatic. Use a disposable Windows machine to verify sign-in, refresh and uninstall before tagging a release.
+## Frequently asked questions
 
-## Before public release
+**Does this start a new five-hour session?** No. Monitoring only reads available quota information. It never submits a model request, purchases credits or uses a saved reset.
 
-Choose licensing and copyright ownership, review brand graphics, run Windows tests, verify the experimental provider, and evaluate signing the installer. No open-source license has been granted yet. Keep the repository private until those decisions are made.
+**Where are my data and settings?** Installed copies use `%LOCALAPPDATA%\AIQuotaMonitorPreview\Data`. Portable copies use the adjacent `Data` folder. Files are unencrypted. See [privacy details](PRIVACY.md) before sharing screenshots or changing accounts.
 
-## Alpha 5
+**How do I remove it?** Exit the app. Uninstall the installed version in Windows Settings → Apps, or delete the extracted portable folder. To remove retained data, delete only the monitor's own Data folder after backing up any history you wish to keep.
 
-Use Notifications to test Windows alerts or set reminder time and separate five-hour and weekly thresholds. Alerts require a recent reading with a valid reset time. Claude Desktop reads the visible Usage text and cannot guarantee the page itself was refreshed. Reset alerts require an observed transition between periods. Windows notification settings may suppress banners or sounds.
+## Verify or build
 
-History is optional. The chart shows the last recorded five-hour percentage per day, not total usage. General settings control sign-in startup (installed copy only), close behavior, pinning and history. System theme follows the Windows control background on the main dashboard only. No dark mode. Click the version label for About.
+From PowerShell in the extracted artifact folder, compare the file hashes against SHA256SUMS.txt.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -Path .\*.exe, .\*.zip
+Get-Content .\SHA256SUMS.txt
+```
+
+A matching hash from the same archive checks file integrity, not publisher identity. For a local build, review the source and run `Test-Portable.cmd` from a fresh checkout. It compiles the application, runs offline tests and opens the portable build. To build the installer, install Inno Setup 6 and run `.\build.ps1 -Installer` with Windows PowerShell 5.1. See the [manual checklist](tests/MANUAL.md).
+
+## Feedback and license
+
+[Report a bug](https://github.com/vladimirstankovic/ai-quota-monitor/issues) with the app version, Windows build, display scaling and redacted reproduction steps. See [security reporting](SECURITY.md) for sensitive issues.
+
+© 2026 Vladimir Stanković · [MIT License](LICENSE). Independent project, unaffiliated with OpenAI or Anthropic. Product names and marks belong to their respective owners.
