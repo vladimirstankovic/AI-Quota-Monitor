@@ -8,6 +8,18 @@ partial class Monitor5 {
  void PreviewTest(){
   string previous=locale;
   Directory.CreateDirectory("previews");
+  Render();
+  Image beforePause=pause.Image,beforeMute=mute.Image;
+  s.paused=s.muted=true;Render();
+  if(pause.Image==beforePause || mute.Image==beforeMute)throw new Exception("Toolbar state icons");
+  s.paused=s.muted=false;Render();
+  foreach(Button item in new[]{pause,mute,history,settings,leave}){
+   Bitmap icon=item.Image as Bitmap;
+   if(icon==null || item.TextImageRelation!=TextImageRelation.ImageBeforeText)throw new Exception("Missing icon "+item.Text);
+   int pixels=0;
+   for(int y=0;y<icon.Height;y++)for(int x=0;x<icon.Width;x++)if(icon.GetPixel(x,y).A>100)pixels++;
+   if(pixels<30)throw new Exception("Empty icon "+item.Text);
+  }
   if(!Configure(true))throw new Exception("Setup preview");
   source="Claude Desktop";info="Pročitano iz Claude Desktopa";s.allowed=true;
   foreach(string language in new[]{"sr","en"}){

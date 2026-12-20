@@ -1,3 +1,7 @@
+# 1.0.0-alpha.5 — Windows toolbar icons
+
+Draw pause, resume, bell, muted bell, history, settings and exit icons independently of font coverage.
+
 # 1.0.0-alpha.4 — Windows controls and notifications
 
 New gauge icon, bilingual settings and About, mini view, exit confirmation, per-service alerts, weekly thresholds, sound and test button.

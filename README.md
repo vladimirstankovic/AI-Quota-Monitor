@@ -1,6 +1,6 @@
 # AI Quota Monitor
 
-Windows desktop preview · 1.0.0-alpha.4 · English and Serbian (Latin) interface
+Windows desktop preview · 1.0.0-alpha.5 · English and Serbian (Latin) interface
 
 Check remaining five-hour and weekly allowances, compare reset times and keep a small window on top. The monitor never sends a prompt to start a session. This independent project is unaffiliated with OpenAI and Anthropic.
 
@@ -37,7 +37,7 @@ The Windows workflow builds on push, pull request or manual dispatch. It uploads
 
 Choose licensing and copyright ownership, review brand graphics, run Windows tests, verify the experimental provider, and evaluate signing the installer. No open-source license has been granted yet. Keep the repository private until those decisions are made.
 
-## Alpha 4
+## Alpha 5
 
 Use Notifications to test Windows alerts or set reminder time and separate five-hour and weekly thresholds. Alerts require a recent reading with a valid reset time. Claude Desktop reads the visible Usage text and cannot guarantee the page itself was refreshed. Reset alerts require an observed transition between periods. Windows notification settings may suppress banners or sounds.
 

@@ -121,7 +121,7 @@ partial class Monitor5 {
    if(opt.SystemTheme)g.Clear(SystemColors.Control);
    g.DrawIcon(Icon,new Rectangle(16,16,48,48));
    Txt(g,"AI Quota Monitor",71,10,220,34,22,ink,true);
-   Txt(g,T("Verzija","Version")+" 1.0.0 · Alpha 4",72,42,210,22,13,sub);
+   Txt(g,T("Verzija","Version")+" 1.0.0 · Alpha 5",72,42,210,22,13,sub);
    Txt(g,s.paused?L("Praćenje je pauzirano"):L("Samo praćenje  ·  bez slanja poruka modelima"),18,single?500:456,455,32,14,sub);
    if(!single)Txt(g,!pref.Claude?"":scanning?L("Proveravam otvoreni Usage…"):L(info),470,456,355,32,13,sub,false,StringAlignment.Far);
   }else{
@@ -135,6 +135,46 @@ partial class Monitor5 {
    if(!single)Round(g,track,12,102,396,1,1);
   }
   long t=Now();DrawCard(g,false,t);DrawCard(g,true,t);
+ }
+ enum Glyph{Pause,Play,Bell,Silent,History,Settings,Exit}
+ readonly Dictionary<Glyph,Bitmap> toolbarImages=new Dictionary<Glyph,Bitmap>();
+ Bitmap ToolbarImage(Glyph key){
+  Bitmap bmp;
+  if(toolbarImages.TryGetValue(key,out bmp))return bmp;
+  bmp=new Bitmap(23,20);
+  using(Graphics g=Graphics.FromImage(bmp))
+  using(Pen p=new Pen(key==Glyph.Exit?Color.Firebrick:blue,1.8f)){
+   g.SmoothingMode=SmoothingMode.AntiAlias;
+   p.StartCap=p.EndCap=LineCap.Round;p.LineJoin=LineJoin.Round;
+   switch(key){
+    case Glyph.Pause:
+     Round(g,blue,4,3,4,14,1);Round(g,blue,12,3,4,14,1);break;
+    case Glyph.Play:
+     g.FillPolygon(p.Brush,new[]{new Point(5,2),new Point(17,10),new Point(5,18)});break;
+    case Glyph.Exit:
+     g.DrawArc(p,2,2,15,15,-53,286);g.DrawLine(p,9.5f,1,9.5f,9);break;
+    case Glyph.History:
+     g.DrawArc(p,2,2,15,15,205,311);
+     g.DrawLines(p,new[]{new Point(2,2),new Point(2,7),new Point(7,7)});
+     g.DrawLines(p,new[]{new Point(10,5),new Point(10,10),new Point(13,12)});break;
+    case Glyph.Settings:
+     g.DrawEllipse(p,4,4,12,12);g.DrawEllipse(p,8,8,4,4);
+     g.TranslateTransform(10,10);p.Width=3;
+     for(int n=0;n<8;n++){g.DrawLine(p,0,-6,0,-7.5f);g.RotateTransform(45);}break;
+    default:
+     g.DrawLine(p,10,2,10,3);g.DrawArc(p,4,3,12,12,180,180);
+     g.DrawLines(p,new[]{new Point(4,9),new Point(2,14),new Point(18,14),new Point(16,9)});
+     g.DrawArc(p,8,14,4,4,20,140);
+     if(key==Glyph.Silent){using(Pen gap=new Pen(Color.White,4))g.DrawLine(gap,2,2,18,18);g.DrawLine(p,2,2,18,18);}
+     break;
+   }
+  }
+  toolbarImages.Add(key,bmp);return bmp;
+ }
+ void ToolbarIcons(){
+  pause.Image=ToolbarImage(s.paused?Glyph.Play:Glyph.Pause);
+  mute.Image=ToolbarImage(s.muted?Glyph.Silent:Glyph.Bell);
+  mute.AccessibleName=mute.Text+" "+(s.muted?T("isključena","off"):T("uključena","on"));
  }
  Button Tool(string label,int x,int y,int w,EventHandler click){
   Button b=new Button();b.SetBounds(x,y,w,38);b.Text=label;b.Click+=click;
@@ -177,9 +217,10 @@ partial class Monitor5 {
   left.Visible=!small && pref.Codex;right.Visible=!small && pref.Claude;
   refresh.Visible=!small && pref.Codex;readNow.Visible=!small && pref.Claude;
   refresh.Text=T("Osveži","Refresh");readNow.Text=L("Očitaj sada");
-  leave.Text="⏻ "+L("Izađi");
+  leave.Text=L("Izađi");
   pause.Text=s.paused?L("Nastavi"):L("Pauziraj");
-  mute.Text=(s.muted?"○ ":"● ")+T("Obaveštenja","Notifications");
+  mute.Text=T("Obaveštenja","Notifications");
+  ToolbarIcons();
   pin.Text=pinned?"\uE77A":"\uE718";pin.Font=pinGlyph;tips.SetToolTip(pin,pinned?L("Otkači"):L("Zakači"));
   Invalidate();
  }
@@ -218,7 +259,7 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-alpha.4";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
+  Text="AI Quota Monitor 1.0.0-alpha.5";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
   mute=Tool("",411,22,166,delegate{Alerts();});
@@ -249,6 +290,12 @@ partial class Monitor5 {
   hideMini=Tool("×",0,0,40,delegate{Close();});
   refresh=Tool("",0,0,100,delegate{due=0;Poll();});
   readNow=Tool("",0,0,106,delegate{if(pref.Scan)ScanUsage(true);else PasteUsage();});
+  foreach(Button item in new[]{pause,mute,history,settings,leave})
+   item.TextImageRelation=TextImageRelation.ImageBeforeText;
+  history.Image=ToolbarImage(Glyph.History);
+  settings.Image=ToolbarImage(Glyph.Settings);
+  leave.Image=ToolbarImage(Glyph.Exit);
+  Disposed+=delegate{foreach(Bitmap bmp in toolbarImages.Values)bmp.Dispose();};
   regular=new[]{pause,mute,history,settings,left,right,leave,refresh,readNow};
   MouseDown+=delegate(object obj,MouseEventArgs e){
    if(!small && e.Y>=42 && e.Y<=65 && e.X>=70 && e.X<232){About();return;}
