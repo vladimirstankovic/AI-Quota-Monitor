@@ -7,7 +7,7 @@
 
 Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.1
 
-[Download](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) · [Windows builds](https://github.com/vladimirstankovic/AI-Quota-Monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-1.md)
+[Download](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) · [Windows builds](https://github.com/vladimirstankovic/AI-Quota-Monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-1.md) · [FAQ](docs/FAQ.md)
 </div>
 
 ![Windows dashboard showing sample ChatGPT and Claude quotas](docs/dashboard.png)
@@ -35,7 +35,7 @@ The ring shows the percentage **remaining** in the five-hour window. The bar sho
 
 | Service | How it works | Limitations |
 | --- | --- | --- |
-| ChatGPT / Codex | Checks the Codex limit bucket via the local Codex App Server about once a minute. Sign in to the official CLI with ChatGPT. | This is not a token counter. Other ChatGPT limits may differ by plan. |
+| ChatGPT / Codex | Checks the Codex limit bucket via the local Codex App Server about once a minute. Sign in to the official CLI with ChatGPT. [Where is codex.exe?](docs/FAQ.md#where-is-codexexe-chatgpt--codex-setup) | This is not a token counter. Other ChatGPT limits may differ by plan. |
 | Claude Desktop | Optional Windows accessibility scan of the open English **Settings → Usage** screen. | Experimental. Closed, stale or translated screens can prevent updates. |
 | Claude manual | Choose **••• → Paste usage** and paste just the English usage section from Current session through This week. | A snapshot only. No Claude CLI required. |
 
