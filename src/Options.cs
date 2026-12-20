@@ -182,7 +182,7 @@ partial class Monitor5 {
    p.Section(T("Privatnost","Privacy"),175);
    p.Put(new Label{Text=T("Aplikacija ne šalje poruke AI modelima. Ako uključite istoriju, podaci se čuvaju na ovom računaru.","No prompts are sent to AI models. Optional usage history is stored locally on this computer.")},24,219,553,57);
    p.Put(new Label{Text="© 2026 Vladimir Stanković\n"+T("Nezavisan projekat bez veze sa kompanijama OpenAI i Anthropic.","Independent project unaffiliated with OpenAI or Anthropic."),ForeColor=sub},24,280,563,65);
-   const string url="https://github.com/vladimirstankovic/ai-quota-monitor";
+   const string url="https://github.com/vladimirstankovic/AI-Quota-Monitor";
    p.Btn("GitHub ↗",24,357,110).Click+=delegate{Process.Start(url);};
    p.Btn(T("Prijavi problem","Report issue")+" ↗",142,357,170).Click+=delegate{Process.Start(url+"/issues");};
    p.cancel.Visible=false;p.ok.Text=T("Zatvori","Close");p.ok.DialogResult=DialogResult.OK;if(preview)p.Preview();else p.ShowDialog(this);
