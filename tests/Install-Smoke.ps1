@@ -4,8 +4,12 @@ $dir=Join-Path $env:LOCALAPPDATA 'Programs\AIQuotaMonitorPreview'
 if(Test-Path $dir){throw 'Expected clean runner.'}
 $setup=(Get-ChildItem .\dist\*-setup-x64.exe).FullName
 function Run-Quiet([string]$file){
- $p=Start-Process -FilePath $file -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
- if($p.ExitCode -ne 0){throw "Setup failed $($p.ExitCode)"}
+ $log=Join-Path $(if($env:RUNNER_TEMP){$env:RUNNER_TEMP}else{$env:TEMP}) 'setup.log'
+ $p=Start-Process -FilePath $file -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=$log") -Wait -PassThru
+ if($p.ExitCode -ne 0){
+  if(Test-Path $log){Get-Content $log | Select-Object -Last 60 | Out-Host}
+  throw "Setup failed $($p.ExitCode)"
+ }
 }
 Run-Quiet $setup
 foreach($required in "LICENSE","PRIVACY.md","START.txt","clock.ico"){if(!(Test-Path "$dir\$required")){throw "Missing $required"}}
