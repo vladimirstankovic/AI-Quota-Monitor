@@ -85,6 +85,22 @@ partial class Monitor5 {
   shortcut.TargetPath=Application.ExecutablePath;shortcut.Arguments="--login";shortcut.WorkingDirectory=root;shortcut.Save();
  }
  class Page:Form{
+  public void Preview(){
+   FormBorderStyle=FormBorderStyle.None;
+   using(Bitmap img=new Bitmap(Width,Height)){
+    DrawToBitmap(img,ClientRectangle);
+    using(Graphics g=Graphics.FromImage(img)){
+     foreach(Control child in Controls){
+      if(child==cancel && ok.DialogResult==DialogResult.OK)continue;
+      if(!ClientRectangle.Contains(child.Bounds))throw new Exception("Bounds "+Text);
+      using(Bitmap part=new Bitmap(child.Width,child.Height)){
+       child.DrawToBitmap(part,new Rectangle(Point.Empty,child.Size));g.DrawImageUnscaled(part,child.Location);
+      }
+     }
+    }
+    img.Save(Path.Combine("previews",locale+"-"+Text+".png"),System.Drawing.Imaging.ImageFormat.Png);
+   }
+  }
   public Button ok,cancel;
   public Page(string name,int h){
    Text=name;Font=new Font("Segoe UI",11);ForeColor=ink;BackColor=Color.White;
@@ -103,7 +119,7 @@ partial class Monitor5 {
    var box=Put(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},353,y,226,32);box.Items.AddRange(items);box.SelectedIndex=Math.Max(0,i);return box;
   }
  }
- void Alerts(){
+ void Alerts(bool preview=false){
   using(var p=new Page(T("Obaveštenja","Notifications"),538)){
    var enabled=p.Box(T("Windows obaveštenja","Windows notifications"),12,!s.muted);
    p.Section(T("Servisi","Services"),58);
@@ -126,10 +142,10 @@ partial class Monitor5 {
     opt.Minutes=mins[min.SelectedIndex];opt.Five=pct[five.SelectedIndex];opt.Week=pct[weekBox.SelectedIndex];
     if(Store()){s.muted=!enabled.Checked;Save();Render();p.Close();}
    };
-   p.ShowDialog(this);
+   if(preview)p.Preview();else p.ShowDialog(this);
   }
  }
- void General(){
+ void General(bool preview=false){
   using(var p=new Page(T("Opšta podešavanja","General settings"),510)){
    p.Section(T("Pokretanje i zatvaranje","Startup and closing"),16);
    var login=p.Box(T("Pokreni pri prijavi u Windows","Start at sign-in"),55,!Portable() && File.Exists(startup));login.Enabled=!Portable();
@@ -153,15 +169,15 @@ partial class Monitor5 {
      if(Store()){Render();p.Close();}
     }catch{MessageBox.Show(L("Nije moguće sačuvati podešavanja."));}
    };
-   p.ShowDialog(this);
+   if(preview)p.Preview();else p.ShowDialog(this);
   }
  }
- void About(){
+ void About(bool preview=false){
   using(var p=new Page(T("O aplikaciji","About"),415)){
    p.Icon=Icon;
    p.Paint+=delegate(object sender,PaintEventArgs e){e.Graphics.DrawIcon(Icon,new Rectangle(24,22,66,66));};
    p.Put(new Label{Text="AI Quota Monitor",Font=new Font("Segoe UI",19,FontStyle.Bold)},102,17,465,42);
-   p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Alpha 4  ·  "+T("Besplatna aplikacija","Free application"),104,63,465,32);
+   p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Alpha 4  ·  "+T("Besplatna aplikacija","Free application" )},104,63,465,32);
    p.Put(new Label{Text=T("Pratite preostale kvote i vreme obnove limita za ChatGPT, Codex i Claude na jednom mestu.","Monitor remaining quotas and reset times for ChatGPT, Codex and Claude in one place.")},24,112,555,58);
    p.Section(T("Privatnost","Privacy"),175);
    p.Put(new Label{Text=T("Aplikacija ne šalje poruke AI modelima. Ako uključite istoriju, podaci se čuvaju na ovom računaru.","No prompts are sent to AI models. Optional usage history is stored locally on this computer.")},24,219,553,57);
@@ -169,7 +185,7 @@ partial class Monitor5 {
    const string url="https://github.com/vladimirstankovic/ai-quota-monitor";
    p.Btn("GitHub ↗",24,357,110).Click+=delegate{Process.Start(url);};
    p.Btn(T("Prijavi problem","Report issue")+" ↗",142,357,170).Click+=delegate{Process.Start(url+"/issues");};
-   p.cancel.Visible=false;p.ok.Text=T("Zatvori","Close");p.ok.DialogResult=DialogResult.OK;p.ShowDialog(this);
+   p.cancel.Visible=false;p.ok.Text=T("Zatvori","Close");p.ok.DialogResult=DialogResult.OK;if(preview)p.Preview();else p.ShowDialog(this);
   }
  }
  bool Confirm(){

@@ -14,6 +14,7 @@ partial class Monitor5 {
    foreach(string mode in new[]{"both","claude","codex"}){
     pref.Language=language;pref.Codex=mode!="claude";pref.Claude=mode!="codex";
     ApplyLanguage();
+    if(mode=="both"){Alerts(true);General(true);About(true);}
     foreach(bool mini in new[]{false,true}){
      string label=language+"-"+mode+(mini?"-mini":"-full");
      testStage=label;
