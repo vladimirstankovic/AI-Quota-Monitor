@@ -94,7 +94,7 @@ partial class Monitor5 {
       if(child==cancel && ok.DialogResult==DialogResult.OK)continue;
       if(!ClientRectangle.Contains(child.Bounds))throw new Exception("Bounds "+Text);
       using(Bitmap part=new Bitmap(child.Width,child.Height)){
-       child.DrawToBitmap(part,new Rectangle(Point.Empty,child.Size));g.DrawImageUnscaled(part,child.Location);
+       PreviewControl(child,part);g.DrawImageUnscaled(part,child.Location);
       }
      }
     }
@@ -114,7 +114,7 @@ partial class Monitor5 {
    var b=Put(new Button{Text=t,FlatStyle=FlatStyle.Flat,ForeColor=blue,BackColor=Color.White},x,y,w,37);b.FlatAppearance.BorderColor=track;return b;
   }
   public void Section(string t,int y){Put(new Label{Text="  "+t,Font=new Font(Font,FontStyle.Bold),BackColor=baseBg,TextAlign=ContentAlignment.MiddleLeft},20,y,570,32);}
-  public CheckBox Box(string text,int y,bool value,int x=30,int w=540){return Put(new CheckBox{Text=text,Checked=value},x,y,w,35);}
+  public CheckBox Box(string text,int y,bool value,int x=30,int w=540){CheckBox b=w==540?new Toggle():new CheckBox();b.Text=text;b.Checked=value;return Put(b,x,y,w,35);}
   public ComboBox Pick(int y,string[] items,int i){
    var box=Put(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},353,y,226,32);box.Items.AddRange(items);box.SelectedIndex=Math.Max(0,i);return box;
   }
@@ -175,7 +175,7 @@ partial class Monitor5 {
  void About(bool preview=false){
   using(var p=new Page(T("O aplikaciji","About"),415)){
    p.Icon=Icon;
-   p.Paint+=delegate(object sender,PaintEventArgs e){e.Graphics.DrawIcon(Icon,new Rectangle(24,22,66,66));};
+   p.Paint+=delegate(object sender,PaintEventArgs e){Brand(e.Graphics,24,22,66);};
    p.Put(new Label{Text="AI Quota Monitor",Font=new Font("Segoe UI",19,FontStyle.Bold)},102,17,465,42);
    p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Alpha 4  ·  "+T("Besplatna aplikacija","Free application" )},104,63,465,32);
    p.Put(new Label{Text=T("Pratite preostale kvote i vreme obnove limita za ChatGPT, Codex i Claude na jednom mestu.","Monitor remaining quotas and reset times for ChatGPT, Codex and Claude in one place.")},24,112,555,58);
@@ -197,4 +197,54 @@ partial class Monitor5 {
   }
  }
  void LeaveApp(){if(Confirm()){quit=true;Close();}}
+}
+partial class Monitor5 {
+ class Toggle:CheckBox{
+  public Toggle(){SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer,true);Cursor=Cursors.Hand;}
+  protected override void OnPaint(PaintEventArgs e){
+   var g=e.Graphics;g.Clear(BackColor);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+   int x=Width-48,y=Height/2-11;
+   TextRenderer.DrawText(g,Text,Font,new Rectangle(0,0,x-4,Height),Enabled?ink:sub,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
+   Round(g,Checked && Enabled?blue:Hex("A9B6C4"),x,y,44,22,11);
+   g.FillEllipse(Brushes.White,x+(Checked?25:3),y+3,16,16);
+   if(Focused && ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle);
+  }
+ }
+ static void PreviewControl(Control child,Bitmap part){
+  child.DrawToBitmap(part,new Rectangle(Point.Empty,child.Size));
+  ComboBox box=child as ComboBox;
+  if(box==null)return;
+  if(box.SelectedIndex<0 || String.IsNullOrEmpty(box.Text))throw new Exception("Missing selection");
+  using(Graphics g=Graphics.FromImage(part)){
+   Rectangle area=new Rectangle(3,3,part.Width-24,part.Height-6);
+   g.FillRectangle(Brushes.White,area);TextRenderer.DrawText(g,box.Text,box.Font,area,ink,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+  }
+ }
+ void Brand(Graphics g,int x,int y,int size){
+  using(var logo=new Icon(Path.Combine(root,"clock.ico"),size,size))g.DrawIcon(logo,new Rectangle(x,y,size,size));
+ }
+ void Daily(Graphics g,ListView list){
+  var now=DateTime.Today;
+  Txt(g,T("Poslednje očitavanje po danu · preostala kvota (5 h)","Last reading per day · remaining 5-hour quota"),12,3,550,25,15,ink,true);
+  for(int k=0;k<7;k++){
+   var day=now.AddDays(k-6);
+   int x=16+k*85;
+   Txt(g,day.ToString("dd.MM."),x,105,80,24,12,sub);
+   for(int n=0;n<2;n++){
+    string service=n==0?"ChatGPT":"Claude";
+    foreach(ListViewItem item in list.Items){
+     if(item.SubItems[1].Text!=service || !item.Text.StartsWith(day.ToString("dd.MM.yyyy.")))continue;
+     int value;
+     if(int.TryParse(item.SubItems[2].Text.TrimEnd('%'),out value) && value>=0 && value<=100){
+      int h=Math.Max(1,value*55/100);
+      Round(g,n==0?mint:orange,x+n*32,103-h,26,h,3);
+      Txt(g,value.ToString(),x+n*32-2,82-h,34,20,12,ink);
+     }
+     break;
+    }
+   }
+  }
+  Txt(g,"● ChatGPT",16,130,112,23,13,Hex("087550"),true);
+  Txt(g,"● Claude",132,130,110,23,13,Hex("AC481A"),true);
+ }
 }

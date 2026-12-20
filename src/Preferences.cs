@@ -46,14 +46,14 @@ partial class Monitor5 {
     ComboBox lang=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Language / Jezik"};
     lang.Items.AddRange(new object[]{"English","Srpski (latinica)"});
     Label title=new Label{Font=heading},intro=new Label{ForeColor=sub},caption=new Label{ForeColor=sub};
-    CheckBox a=new CheckBox{Text="ChatGPT / Codex",Font=strong,Checked=pref.Codex};
-    CheckBox b=new CheckBox{Text="Claude",Font=strong,Checked=pref.Claude};
+    CheckBox a=new Toggle{Text="ChatGPT / Codex",Font=strong,Checked=pref.Codex};
+    CheckBox b=new Toggle{Text="Claude",Font=strong,Checked=pref.Claude};
     Label desc=new Label{ForeColor=sub},manual=new Label{ForeColor=sub};
     Label badge=new Label{ForeColor=Hex("89430B"),BackColor=Hex("FFF0CF"),TextAlign=ContentAlignment.MiddleCenter};
     string cli=preview?@"C:\Programs\Codex\codex.exe":String.IsNullOrEmpty(pref.Cli)?Preferences.FindCli():pref.Cli;
     LinkLabel location=new LinkLabel{LinkColor=blue,ActiveLinkColor=ink,TextAlign=ContentAlignment.MiddleLeft};
     Button browse=new Button(),ok=new Button(),cancel=new Button{DialogResult=DialogResult.Cancel};
-    CheckBox scan=new CheckBox{Checked=pref.Scan},hist=new CheckBox{Checked=pref.History};
+    CheckBox scan=new CheckBox{Checked=pref.Scan},hist=new Toggle{Checked=pref.History};
     Label msg=new Label{ForeColor=sub};
     Label brand=new Label{Text="AI Quota Monitor",Font=strong};
     Label ver=new Label{ForeColor=sub};
@@ -65,9 +65,9 @@ partial class Monitor5 {
     };
     add(title,21,16,427,39);add(intro,23,60,431,28);
     add(caption,460,18,163,22);add(lang,461,43,163,30);
-    add(a,96,112,350,31);add(desc,95,147,505,23);
+    add(a,96,112,510,31);add(desc,95,147,505,23);
     add(location,95,175,378,32);add(browse,480,174,122,34);
-    add(b,96,245,215,31);add(badge,454,248,148,26);
+    add(b,96,245,510,31);add(badge,380,248,148,26);badge.BringToFront();
     add(manual,95,279,512,24);add(scan,98,305,513,31);
     add(hist,42,373,560,29);add(msg,59,405,539,42);
     add(cancel,321,483,118,41);add(ok,451,483,173,41);
@@ -78,7 +78,7 @@ partial class Monitor5 {
     }
     f.Paint+=delegate(object sender,PaintEventArgs e){
      Graphics g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-     g.DrawIcon(Icon,new Rectangle(22,10,52,52));
+     Brand(g,22,10,52);
      g.TranslateTransform(0,67);
      foreach(int y in new[]{100,233,361}){
       int h=y==100?120:y==233?115:97;
@@ -130,14 +130,14 @@ partial class Monitor5 {
        lang.SelectedIndex=index;
        foreach(Control c in f.Controls){
         if(!f.ClientRectangle.Contains(c.Bounds))throw new Exception("Setup bounds");
-        foreach(Control d in f.Controls)if(c!=d && c.Bounds.IntersectsWith(d.Bounds))throw new Exception("Setup overlap");
+        foreach(Control d in f.Controls)if(c!=d && !(c==b && d==badge || c==badge && d==b) && c.Bounds.IntersectsWith(d.Bounds))throw new Exception("Setup overlap");
        }
        using(Bitmap image=new Bitmap(f.Width,f.Height)){
         f.DrawToBitmap(image,new Rectangle(Point.Empty,f.Size));
         using(Graphics canvas=Graphics.FromImage(image)){
-         foreach(Control child in f.Controls){
+         for(int z=f.Controls.Count-1;z>=0;z--){Control child=f.Controls[z];
           using(Bitmap part=new Bitmap(child.Width,child.Height)){
-           child.DrawToBitmap(part,new Rectangle(Point.Empty,child.Size));
+           PreviewControl(child,part);
            canvas.DrawImageUnscaled(part,child.Location);
           }
          }

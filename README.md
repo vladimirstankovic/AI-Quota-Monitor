@@ -36,3 +36,9 @@ The Windows workflow builds on push, pull request or manual dispatch. It uploads
 ## Before public release
 
 Choose licensing and copyright ownership, review brand graphics, run Windows tests, verify the experimental provider, and evaluate signing the installer. No open-source license has been granted yet. Keep the repository private until those decisions are made.
+
+## Alpha 4
+
+Use Notifications to test Windows alerts or set reminder time and separate five-hour and weekly thresholds. Alerts require a recent reading with a valid reset time. Claude Desktop reads the visible Usage text and cannot guarantee the page itself was refreshed. Reset alerts require an observed transition between periods. Windows notification settings may suppress banners or sounds.
+
+History is optional. The chart shows the last recorded five-hour percentage per day, not total usage. General settings control sign-in startup (installed copy only), close behavior, pinning and history. System theme follows the Windows control background on the main dashboard only. No dark mode. Click the version label for About.

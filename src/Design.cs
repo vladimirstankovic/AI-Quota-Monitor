@@ -107,7 +107,7 @@ partial class Monitor5 {
   Round(g,track,x+150,y0+302,153,11,6);
   if(seven>0)Round(g,accent,x+150,y0+302,153f*seven/100,11,6);
   Txt(g,seven<0?"—":Pct(seven)+L(" preostalo"),x+310,y0+289,139,36,16,ink,false,StringAlignment.Far);
-  string note=c?(seen==0?(pref.Scan?L("Otvori Claude Desktop → Settings → Usage"):L("Ručni unos • tri tačke → Unesi tekst")):L(source)+L("  ·  promena u ")+TimeOnly(seen)):
+  string note=c?(seen==0?(pref.Scan?L("Otvori Claude Desktop → Settings → Usage"):L("Ručni unos • tri tačke → Unesi tekst")):L(source)+L("  ·  očitano u ")+TimeOnly(seen)):
     (!String.IsNullOrEmpty(s.error)?L(s.error):L("Provera u ")+TimeOnly(stamp)+L("   ·   Pretplata ")+(s.allowed==null?"—":s.allowed.Value?L("dostupna"):L("ograničena")));
   Txt(g,note,x+20,y0+322,333,29,13,sub);
  }
@@ -170,6 +170,7 @@ partial class Monitor5 {
   Left=Math.Max(bounds.Left,Math.Min(Left,bounds.Right-Width));Top=Math.Max(bounds.Top,Math.Min(Top,bounds.Bottom-Height));
   Render();
  }
+ readonly Font pinGlyph=new Font("Segoe MDL2 Assets",16,FontStyle.Regular,GraphicsUnit.Pixel);
  Point fullPos,drag;bool moving;
  bool pinned=true;
  void Render(){
@@ -179,7 +180,7 @@ partial class Monitor5 {
   leave.Text="⏻ "+L("Izađi");
   pause.Text=s.paused?L("Nastavi"):L("Pauziraj");
   mute.Text=(s.muted?"○ ":"● ")+T("Obaveštenja","Notifications");
-  pin.Text=pinned?"●":"○";tips.SetToolTip(pin,pinned?L("Otkači"):L("Zakači"));
+  pin.Text=pinned?"\uE77A":"\uE718";pin.Font=pinGlyph;tips.SetToolTip(pin,pinned?L("Otkači"):L("Zakači"));
   Invalidate();
  }
  void History(){
@@ -196,7 +197,7 @@ partial class Monitor5 {
     Label empty=new Label{Text=pref.History?L("Još nema promena kvota."):L("Istorija je isključena. Uključi je u Podešavanjima."),Dock=DockStyle.Bottom,Height=54,TextAlign=ContentAlignment.MiddleCenter,BackColor=baseBg,ForeColor=ink};
     dialog.Controls.Add(empty);
    }
-   dialog.Controls.Add(list);dialog.ShowDialog(this);
+   dialog.Controls.Add(list);if(list.Items.Count>0){dialog.ClientSize=new Size(620,530);var plot=new Panel{Dock=DockStyle.Top,Height=160,BackColor=Color.White};plot.Paint+=delegate(object sender,PaintEventArgs e){Daily(e.Graphics,list);};dialog.Controls.Add(plot);}dialog.ShowDialog(this);
   }
  }
  string previousA="",previousB="";
@@ -217,7 +218,7 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-alpha.4";Icon=new Icon(Path.Combine(root,"clock.ico"));
+  Text="AI Quota Monitor 1.0.0-alpha.4";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
   mute=Tool("",411,22,166,delegate{Alerts();});

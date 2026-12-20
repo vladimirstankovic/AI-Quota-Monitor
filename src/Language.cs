@@ -34,7 +34,7 @@ partial class Monitor5 {
   {"7 dana","7 days"},
   {"Otvori Claude Desktop → Settings → Usage","Open Claude Desktop → Settings → Usage"},
   {"Ručni unos • tri tačke → Unesi tekst","Manual input • three dots → Paste usage"},
-  {"  ·  promena u ","  ·  changed at "},
+  {"  ·  očitano u ","  ·  read at "},
   {"Provera u ","Checked at "},
   {"   ·   Pretplata ","   ·   Plan "},
   {"dostupna","available"},
