@@ -127,6 +127,14 @@ partial class Monitor5 {
        }
        using(Bitmap image=new Bitmap(f.Width,f.Height)){
         f.DrawToBitmap(image,new Rectangle(Point.Empty,f.Size));
+        using(Graphics canvas=Graphics.FromImage(image)){
+         foreach(Control child in f.Controls){
+          using(Bitmap part=new Bitmap(child.Width,child.Height)){
+           child.DrawToBitmap(part,new Rectangle(Point.Empty,child.Size));
+           canvas.DrawImageUnscaled(part,child.Location);
+          }
+         }
+        }
         using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,551),image.PixelFormat))
          client.Save(Path.Combine("previews",locale+"-setup.png"),System.Drawing.Imaging.ImageFormat.Png);
        }
