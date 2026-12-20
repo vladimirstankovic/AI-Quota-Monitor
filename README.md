@@ -16,7 +16,7 @@ Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.1
 
 ## Try the beta
 
-This is a testing build. The installer and executable are **unsigned**. Windows may show an unknown publisher warning. See the [code signing policy](CODE_SIGNING.md). Check the source and file hashes before running anything. Keep Windows security protections enabled.
+This is a testing build. The installer and executable are **unsigned**. Windows may show an unknown publisher warning. See the [code signing policy](CODE_SIGNING.md). A free code signing application to the SignPath Foundation is in progress; nothing is signed until it is approved. Check the source and file hashes before running anything. Keep Windows security protections enabled.
 
 1. Open the [v1.0.0-beta.1 release](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) and download the package you want under Assets. No GitHub account is needed. Also download `SHA256SUMS.txt` to verify the files.
 2. Pick **one** package below. Close any running monitor using **Exit** before upgrading. Clicking × normally leaves it running.
