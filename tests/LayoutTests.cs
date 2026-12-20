@@ -1,0 +1,64 @@
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Windows.Forms;
+using System.Collections.Generic;
+partial class Monitor5 {
+ void PreviewTest(){
+  string previous=locale;
+  Directory.CreateDirectory("previews");
+  Render();
+  Image beforePause=pause.Image,beforeMute=mute.Image;
+  s.paused=s.muted=true;Render();
+  if(pause.Image==beforePause || mute.Image==beforeMute)throw new Exception("Toolbar state icons");
+  s.paused=s.muted=false;Render();
+  foreach(Button item in new[]{pause,mute,history,settings,leave}){
+   Bitmap icon=item.Image as Bitmap;
+   if(icon==null || item.TextImageRelation!=TextImageRelation.ImageBeforeText)throw new Exception("Missing icon "+item.Text);
+   int pixels=0;
+   for(int y=0;y<icon.Height;y++)for(int x=0;x<icon.Width;x++)if(icon.GetPixel(x,y).A>100)pixels++;
+   if(pixels<30)throw new Exception("Empty icon "+item.Text);
+  }
+  if(!Configure(true))throw new Exception("Setup preview");
+  source="Claude Desktop";info="Pročitano iz Claude Desktopa";s.allowed=true;
+  foreach(string language in new[]{"sr","en"}){
+   foreach(string mode in new[]{"both","claude","codex"}){
+    pref.Language=language;pref.Codex=mode!="claude";pref.Claude=mode!="codex";
+    ApplyLanguage();
+    if(mode=="both"){Alerts(true);General(true);About(true);}
+    foreach(bool mini in new[]{false,true}){
+     string label=language+"-"+mode+(mini?"-mini":"-full");
+     testStage=label;
+     SwitchMode(mini);
+     if(settings.Text!=(language=="sr"?"Podešavanja":"Settings"))throw new Exception("Language");
+     List<Button> shown=new List<Button>();
+     if(mini)shown.AddRange(new[]{pin,hideMini});
+     else{
+      shown.AddRange(new[]{pause,mute,history,settings,leave});
+      if(pref.Claude)shown.AddRange(new[]{right,readNow});
+      if(pref.Codex)shown.AddRange(new[]{left,refresh});
+     }
+     shown.Add(compact);
+     using(Bitmap b=new Bitmap(ClientSize.Width,ClientSize.Height)){
+      using(Graphics g=Graphics.FromImage(b)){
+       g.Clear(BackColor);
+       OnPaint(new PaintEventArgs(g,ClientRectangle));
+       foreach(Button button in shown){
+        if(!ClientRectangle.Contains(button.Bounds))throw new Exception("Bounds "+button.Text);
+        foreach(Button other in shown)
+         if(other!=button && button.Bounds.IntersectsWith(other.Bounds))throw new Exception("Overlap "+button.Text);
+        using(Bitmap buffer=new Bitmap(button.Width,button.Height)){
+         button.DrawToBitmap(buffer,new Rectangle(Point.Empty,button.Size));
+         g.DrawImageUnscaled(buffer,button.Location);
+        }
+       }
+      }
+      b.Save(Path.Combine("previews",label+".png"),ImageFormat.Png);
+     }
+    }
+   }
+  }
+  pref.Codex=pref.Claude=true;pref.Language=previous;ApplyLanguage();
+ }
+}
