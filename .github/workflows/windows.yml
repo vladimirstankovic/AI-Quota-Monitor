@@ -34,3 +34,32 @@ jobs:
           name: interface-previews
           path: build/previews/*.png
           if-no-files-found: error
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-x64-preview
+          path: dist
+      - name: Create beta pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.0-beta.1
+        run: |
+          set -euo pipefail
+          sed -E 's#\]\(\.\./README\.md#](https://github.com/${{ github.repository }}/blob/main/README.md#; s#\]\(\.\./SECURITY\.md#](https://github.com/${{ github.repository }}/blob/main/SECURITY.md#' docs/BETA-1.md > notes.md
+          ls -l dist
+          gh release create "$TAG" dist/* \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "AI Quota Monitor $TAG" \
+            --notes-file notes.md \
+            --prerelease
