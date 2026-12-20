@@ -120,7 +120,7 @@ partial class Monitor5 {
    using(var grad=new LinearGradientBrush(ClientRectangle,Hex("F4F9FF"),Hex("DCEBFC"),66f))g.FillRectangle(grad,ClientRectangle);
    if(opt.SystemTheme)g.Clear(SystemColors.Control);
    g.DrawIcon(Icon,new Rectangle(16,16,48,48));
-   Txt(g,"AI Quota Monitor",71,10,220,34,22,ink,true);
+   Txt(g,"AI Quota Monitor",71,10,single?190:220,34,single?19:22,ink,true);
    Txt(g,T("Verzija","Version")+" 1.0.0 · Alpha 5",72,42,210,22,13,sub);
    Txt(g,s.paused?L("Praćenje je pauzirano"):L("Samo praćenje  ·  bez slanja poruka modelima"),18,single?500:456,455,32,14,sub);
    if(!single)Txt(g,!pref.Claude?"":scanning?L("Proveravam otvoreni Usage…"):L(info),470,456,355,32,13,sub,false,StringAlignment.Far);
@@ -192,8 +192,8 @@ partial class Monitor5 {
   pause.SetBounds(single?12:295,single?77:22,99,38);
   mute.SetBounds(single?116:400,single?77:22,155,38);
   history.SetBounds(single?276:561,single?77:22,96,38);
-  settings.SetBounds(single?344:663,22,149,38);
-  leave.SetBounds(single?236:860,22,100,38);
+  settings.SetBounds(single?267:663,22,single?132:149,38);
+  leave.SetBounds(single?404:860,22,single?89:100,38);
   left.Top=right.Top=single?154:105;right.Left=single?415:902;
   refresh.SetBounds(376,single?453:404,100,32);
   readNow.SetBounds(single?370:857,single?453:404,106,32);
@@ -298,7 +298,7 @@ partial class Monitor5 {
   Disposed+=delegate{foreach(Bitmap bmp in toolbarImages.Values)bmp.Dispose();};
   regular=new[]{pause,mute,history,settings,left,right,leave,refresh,readNow};
   MouseDown+=delegate(object obj,MouseEventArgs e){
-   if(!small && e.Y>=42 && e.Y<=65 && e.X>=70 && e.X<232){About();return;}
+   if(!small && e.Y>=42 && e.Y<=65 && e.X>=70 && e.X<262){About();return;}
    if(small && e.Y<38 && e.Button==MouseButtons.Left){drag=e.Location;Capture=moving=true;}
   };
   MouseMove+=delegate(object obj,MouseEventArgs e){
