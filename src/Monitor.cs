@@ -11,6 +11,8 @@ using D=System.Collections.Generic.Dictionary<string,object>;
 
 public class Snapshot {
  public int h=-1,week=-1;
+ public Dictionary<string,long> events=new Dictionary<string,long>();
+ public long weekReset;
  public long claudeNotified,reset,checkedAt,notified;
  public bool? allowed;
  public bool paused,muted;
@@ -39,7 +41,10 @@ partial class Monitor5 : Form {
     if(Val(w,"resetsAt")!=null){
      s.reset=Num(w["resetsAt"]);if(s.reset<1 || s.reset>now+18120)throw new InvalidDataException();
     }
-   }else s.week=100-(int)u;
+   }else{
+    s.week=100-(int)u;
+    if(Val(w,"resetsAt")!=null)s.weekReset=Num(w["resetsAt"]);
+   }
   }
   if(s.h<0 && s.week<0)throw new InvalidDataException();
   return s;
@@ -67,7 +72,7 @@ partial class Monitor5 : Form {
    p.BeginErrorReadLine();
    using(var timer=new System.Threading.Timer(delegate(object o){try{p.Kill();}catch{}},null,35000,-1)){
     try{
-     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-alpha.3"}});
+     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-alpha.4"}});
      p.StandardInput.WriteLine("{\"method\":\"initialized\",\"params\":{}}");
      D account=Val(Call(p,2,"account/read",new{refreshToken=false}),"account") as D;
      if(!object.Equals(Val(account,"type"),"chatgpt"))throw new UnauthorizedAccessException();
@@ -161,13 +166,7 @@ partial class Monitor5 : Form {
      if(t-modified<=120)Record(true,e>t?f:idle?100:-1,ew>t?wv:-1,modified);
     }else{seen=end=we=0;}
    }catch{seen=end=we=0;info="Nečitljivi podaci • proveri dnevnik";}
-   if(!s.muted && end>t && end-t<=600 && end>s.claudeNotified+90){
-    s.claudeNotified=end;Save();
-    if(!s.paused){
-     tray.ShowBalloonTip(10000,"Claude",L("Oko ")+Math.Max(1,(end-t+59)/60)+L(" min do obnove prema poslednjem podatku."),ToolTipIcon.Info);
-     Log("Claude • podsetnik prosleđen Windowsu");
-    }
-   }
+   CheckLimits(true);
   }
  }
  async void Poll(){
@@ -184,14 +183,8 @@ partial class Monitor5 : Form {
    if(first || !String.IsNullOrEmpty(s.error))Log("Očitavanje uspešno");
    first=false;
    if(s.reset>0 && s.reset<=Now() && v.reset!=s.reset)Log("Promena perioda nakon isteka");
-   v.claudeNotified=s.claudeNotified;v.notified=s.notified;v.muted=s.muted;s=v;Record(false,s.h,s.week,s.checkedAt);
-   if(Alert(s,Now())){
-    s.notified=s.reset;Save();
-    if(!s.paused){
-     tray.ShowBalloonTip(10000,"Codex 5h",L("Obnova za oko ")+Math.Max(1,(s.reset-Now()+59)/60)+L(" min. Preostalo je ")+s.h+"%.",ToolTipIcon.Info);
-     Log("Obaveštenje prosleđeno Windowsu");
-    }
-   }
+   v.claudeNotified=s.claudeNotified;v.notified=s.notified;v.events=s.events;v.muted=s.muted;s=v;Record(false,s.h,s.week,s.checkedAt);
+   CheckLimits(false);
   }catch(Exception e){
    s.error=e is UnauthorizedAccessException?"Proveri ChatGPT prijavu":e is FileNotFoundException?"Proveri putanju do CLI-ja":"Proveri CLI i mrežu";
    Log("Provera nije uspela "+e.GetType().Name);
@@ -200,18 +193,26 @@ partial class Monitor5 : Form {
  void OpenPanel(){Show();WindowState=FormWindowState.Normal;Activate();Render();}
  Monitor5(bool hidden,bool testOnly=false){
   try{if(File.Exists(state))s=new JavaScriptSerializer().Deserialize<Snapshot>(File.ReadAllText(state))??new Snapshot();}catch{s.paused=true;}
+  try{if(!testOnly && File.Exists(optionsFile))opt=new JavaScriptSerializer().Deserialize<Options>(File.ReadAllText(optionsFile))??new Options();}catch{Log("Options read failed");}
+  pinned=opt.Pin;
+  if(s.events==null)s.events=new Dictionary<string,long>();
+  if(!s.events.ContainsKey("Asoon"))s.events["Asoon"]=s.notified;
+  if(!s.events.ContainsKey("Csoon"))s.events["Csoon"]=s.claudeNotified;
   Design();
   if(testOnly)return;
   tray.Icon=Icon;tray.Text=Text;tray.Visible=true;tray.DoubleClick+=delegate{OpenPanel();};
-  tray.ContextMenu=new ContextMenu(new[]{new MenuItem(L("Otvori"),delegate{OpenPanel();}),new MenuItem(L("Izađi"),delegate{quit=true;Close();})});
-  FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!quit && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
-  Shown+=delegate{if(hidden)Hide();Poll();};
+  tray.ContextMenu=new ContextMenu(new[]{new MenuItem(L("Otvori"),delegate{OpenPanel();}),new MenuItem(L("Izađi"),delegate{LeaveApp();}),new MenuItem(T("O aplikaciji","About"),delegate{About();})});
+  FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!quit && e.CloseReason==CloseReason.UserClosing){if(opt.ExitX){e.Cancel=!Confirm();return;}
+   e.Cancel=true;Hide();
+   if(!opt.Hint && !s.muted){opt.Hint=true;Store();Notify("AI Quota Monitor",T("Aplikacija nastavlja rad u sistemskoj traci.","The app is still running in the system tray."));}}};
+  Shown+=delegate{if(hidden || opt.Hidden)Hide();Poll();};
+  removeBalloon.Tick+=delegate{removeBalloon.Stop();Shell_NotifyIcon(2,ref balloon);};
   tick.Interval=1000;tick.Tick+=delegate{
    if(File.Exists("update.exit") && !busy && !scanning){quit=true;Close();return;}
    if(File.Exists("show.flag")){try{File.Delete("show.flag");OpenPanel();}catch{}}
    Poll();
   };
-  FormClosed+=delegate{tick.Stop();tick.Dispose();actions.Dispose();tips.Dispose();};
+  FormClosed+=delegate{removeBalloon.Dispose();if(balloon.size>0)Shell_NotifyIcon(2,ref balloon);tick.Stop();tick.Dispose();actions.Dispose();tips.Dispose();};
   Shown+=delegate{tick.Start();Log("Pokretanje");};Render();
  }
  static string testStage="Claude Usage";
@@ -241,7 +242,7 @@ partial class Monitor5 : Form {
      form.OnPaint(new PaintEventArgs(g,form.ClientRectangle));
      if(!mini){
       CheckCard(b,18,"ChatGPT");CheckCard(b,505,"Claude");
-     }else if(b.Width!=516 || b.Height!=110)throw new InvalidOperationException("Mini size "+b.Width+"x"+b.Height);
+     }else if(b.Width!=420 || b.Height!=145)throw new InvalidOperationException("Mini size "+b.Width+"x"+b.Height);
     }
    }
    form.tray.Dispose();

@@ -1,3 +1,7 @@
+# 1.0.0-alpha.4 — Windows controls and notifications
+
+New gauge icon, bilingual settings and About, mini view, exit confirmation, per-service alerts, weekly thresholds, sound and test button.
+
 # 1.0.0-alpha.3 — setup preview
 
 Redesigned bilingual provider selection with local history controls and two Windows setup previews.

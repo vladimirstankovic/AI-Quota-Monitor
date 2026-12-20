@@ -20,11 +20,11 @@ partial class Monitor5 {
      SwitchMode(mini);
      if(settings.Text!=(language=="sr"?"Podešavanja":"Settings"))throw new Exception("Language");
      List<Button> shown=new List<Button>();
-     if(mini)shown.Add(pin);
+     if(mini)shown.AddRange(new[]{pin,hideMini});
      else{
-      shown.AddRange(new[]{pause,mute,history,settings});
-      if(pref.Claude)shown.Add(right);
-      if(pref.Codex)shown.Add(left);
+      shown.AddRange(new[]{pause,mute,history,settings,leave});
+      if(pref.Claude)shown.AddRange(new[]{right,readNow});
+      if(pref.Codex)shown.AddRange(new[]{left,refresh});
      }
      shown.Add(compact);
      using(Bitmap b=new Bitmap(ClientSize.Width,ClientSize.Height)){

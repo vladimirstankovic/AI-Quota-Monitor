@@ -8,6 +8,22 @@ partial class Monitor5 {
   Preferences p=new Preferences();
   if(p.Codex || p.Claude || p.Scan || p.History || Preferences.Valid(""))throw new Exception("Defaults");
   long t=Now();
+  testStage="Notification thresholds, stale data, reset, and restart";
+  var o=new Options{Reset=true};
+  var marks=new Dictionary<string,long>();
+  if(Evaluate(o,marks,false,10,10,t+600,t+9000,t,t,true).Count!=0 ||
+     Evaluate(o,marks,true,10,10,t+600,t+9000,t-121,t,false).Count!=0 ||
+     Evaluate(o,marks,false,11,11,t+601,t+9000,t,t,false).Count!=0 ||
+     Evaluate(o,marks,false,10,10,t+600,t+9000,t,t,false).Count!=3)throw new Exception("Boundary");
+  var json=new System.Web.Script.Serialization.JavaScriptSerializer();
+  marks=json.Deserialize<Dictionary<string,long>>(json.Serialize(marks));
+  if(Evaluate(o,marks,false,10,10,t+600,t+9000,t,t,false).Count!=0 ||
+     Evaluate(o,marks,false,100,10,t+18600,t+9000,t+602,t+602,false).Count!=1)throw new Exception("Deduplication");
+  o.Claude=false;
+  if(Evaluate(o,marks,true,10,10,t+600,t+9000,t,t,false).Count!=0)throw new Exception("Provider disabled");
+  o.Claude=true;
+  if(Evaluate(o,marks,true,10,10,t+600,t+9000,t,t,false).Count!=3 ||
+     Evaluate(o,marks,true,10,10,t+630,t+9030,t,t,false).Count!=0)throw new Exception("Claude drift");
   D b=new D{{"primary",new D{{"windowDurationMins",10080},{"usedPercent",24}}},
     {"secondary",new D{{"windowDurationMins",300},{"usedPercent",0},{"resetsAt",t+18000}}}};
   D r=new D{{"rateLimitsByLimitId",new D{{"codex",b}}}};

@@ -39,7 +39,7 @@ partial class Monitor5 {
     using(Font strong=new Font("Segoe UI",17,FontStyle.Bold,GraphicsUnit.Pixel))
     using(Font heading=new Font("Segoe UI",25,FontStyle.Bold,GraphicsUnit.Pixel)){
     f.Font=normal;f.StartPosition=FormStartPosition.CenterScreen;
-    f.AutoScaleMode=AutoScaleMode.None;f.ClientSize=new Size(648,551);
+    f.AutoScaleMode=AutoScaleMode.None;f.ClientSize=new Size(648,618);
     f.BackColor=baseBg;f.ForeColor=ink;f.FormBorderStyle=FormBorderStyle.FixedDialog;
     f.MaximizeBox=f.MinimizeBox=false;f.Icon=Icon;
     bool initial=preview || !(pref.Claude || pref.Codex);
@@ -55,8 +55,12 @@ partial class Monitor5 {
     Button browse=new Button(),ok=new Button(),cancel=new Button{DialogResult=DialogResult.Cancel};
     CheckBox scan=new CheckBox{Checked=pref.Scan},hist=new CheckBox{Checked=pref.History};
     Label msg=new Label{ForeColor=sub};
+    Label brand=new Label{Text="AI Quota Monitor",Font=strong};
+    Label ver=new Label{ForeColor=sub};
+    brand.SetBounds(85,12,312,26);ver.SetBounds(86,39,340,24);
+    f.Controls.AddRange(new Control[]{brand,ver});
     Action<Control,int,int,int,int> add=delegate(Control c,int x,int y,int w,int h){
-     c.SetBounds(x,y,w,h);f.Controls.Add(c);
+     c.SetBounds(x,c==caption||c==lang?y:y+67,w,h);f.Controls.Add(c);
      if(y>=100 && y<462 && c!=badge)c.BackColor=Color.White;
     };
     add(title,21,16,427,39);add(intro,23,60,431,28);
@@ -74,6 +78,8 @@ partial class Monitor5 {
     }
     f.Paint+=delegate(object sender,PaintEventArgs e){
      Graphics g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+     g.DrawIcon(Icon,new Rectangle(22,10,52,52));
+     g.TranslateTransform(0,67);
      foreach(int y in new[]{100,233,361}){
       int h=y==100?120:y==233?115:97;
       Round(g,(y==100 && a.Checked)||(y==233 && b.Checked)?Hex("87B5EB"):Hex("CFDFF1"),22,y,604,h,15);
@@ -86,6 +92,7 @@ partial class Monitor5 {
      bool sr=locale=="sr";
      bool found=preview || Preferences.Valid(cli);
      f.Text="AI Quota Monitor";
+     ver.Text=T("Verzija","Version")+" 1.0.0 · Alpha 4";
      title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):L("Jezik i servisi");
      intro.Text=sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
      caption.Text=sr?"Jezik":"Language";
@@ -135,7 +142,7 @@ partial class Monitor5 {
           }
          }
         }
-        using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,551),image.PixelFormat))
+        using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,618),image.PixelFormat))
          client.Save(Path.Combine("previews",locale+"-setup.png"),System.Drawing.Imaging.ImageFormat.Png);
        }
       }

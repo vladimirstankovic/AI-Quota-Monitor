@@ -1,4 +1,4 @@
-AI Quota Monitor • 1.0.0-alpha.3
+AI Quota Monitor • 1.0.0-alpha.4
 Probni program za Windows 10/11 x64. Pri prvom pokretanju odaberi Srpski (latinica) ili English. Jezik se menja i preko Podešavanja → Jezik i servisi (Settings → Language and providers).
 
 Ako si preuzeo izvorni paket, raspakuj ga u nov folder i pokreni Test-Portable.cmd. Potrebni su Windows PowerShell 5.1 i .NET Framework 4.8. Ako već imaš prenosivi paket sa izvršnim programom, raspakuj ga i pokreni AIQuotaMonitor.exe. Ovo izdanje ne menja prethodni monitor. Zatvori ga preko menija Izađi dok testiraš novu verziju da ne dobiješ dvostruka obaveštenja.
@@ -19,3 +19,5 @@ Krug prikazuje preostalu petočasovnu kvotu. Traka je nedeljna kvota. Žuta ozna
 
 Uklanjanje
 Prenosiva verzija čuva podatke u Data pored programa. Pri lokalnom testiranju to je build\portable\Data. Zatvori program i ukloni folder prenosive kopije. Instaliranu verziju ukloni kroz Windows Settings → Apps. Lične podatke po potrebi zasebno obriši iz %LOCALAPPDATA%\AIQuotaMonitorPreview\Data. Ovo izdanje ne dira podešavanja ostalih aplikacija.
+
+Alpha 4 • Podešavanja → Opšta podešavanja. Sistemska tema koristi Windows boju pozadine glavnog panela. Portable ne menja pokretanje pri prijavi. X podrazumevano skriva prozor, Izađi traži potvrdu. Obaveštenja možeš testirati iz menija Obaveštenja. Windows može utišati zvuk ili sakriti obaveštenje. Za upozorenje je potrebno sveže očitavanje i vreme obnove. Obnova se potvrđuje promenom vremena isteka nakon prethodne obnove.

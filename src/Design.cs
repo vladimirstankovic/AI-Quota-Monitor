@@ -11,7 +11,7 @@ partial class Monitor5 {
  static readonly Color mint=Hex("1EAF82"),orange=Hex("DB7049");
  bool small;
  bool single {get{return pref.Codex!=pref.Claude;}}
- Button pause,mute,compact,pin,history,settings,left,right;
+ Button leave,hideMini,refresh,readNow,pause,mute,compact,pin,history,settings,left,right;
  Button[] regular;
  ToolTip tips=new ToolTip();
  ContextMenuStrip actions=new ContextMenuStrip();
@@ -70,20 +70,21 @@ partial class Monitor5 {
   Color text=warning?Hex("864500"):Hex("086A49");
   string name=c?"Claude":"ChatGPT";
   if(small){
-   int y=single?6:c?60:6;
-   Logo(g,14,y+7,c,32);
-   Txt(g,name,54,y,137,46,16,ink,true);
-   Round(g,warning?Hex("E4991C"):mint,190,y+19,9,9,5);
-   Round(g,wash,211,y+6,69,34,10);
-   Txt(g,Pct(five),211,y+5,69,34,17,text,true,StringAlignment.Center);
-   Txt(g,LeftTime(until-t),290,y,108,46,20,ink,true,StringAlignment.Center);
+   int y=single || !c?61:103;
+   Logo(g,12,y+7,c,26);
+   Txt(g,name,43,y,98,40,16,ink,true);
+   Round(g,warning?Hex("E4991C"):mint,140,y+16,8,8,4);
+   using(Pen bg=new Pen(track,4))g.DrawEllipse(bg,179,y+9,22,22);
+   if(five>0)using(Pen fg=new Pen(accent,4))g.DrawArc(fg,179,y+9,22,22,-90,3.6f*five);
+   Txt(g,Pct(five),209,y,68,40,18,five>=0 && five<10?Color.Firebrick:ink,true);
+   Txt(g,LeftTime(until-t),284,y,123,40,20,ink,true,StringAlignment.Far);
    return;
   }
   int x=single?18:c?505:18,y0=single?133:84;
   Round(g,Hex("C8DBF1"),x,y0+2,469,362,17);
   Round(g,Color.White,x,y0,469,362,17);
   Logo(g,x+22,y0+21,c,53);
-  Txt(g,name,x+88,y0+11,301,38,24,ink,true);
+  Txt(g,c?name:"ChatGPT / Codex",x+88,y0+11,301,38,24,ink,true);
   Round(g,wash,x+91,y0+51,170,27,13);
   Round(g,text,x+102,y0+61,7,7,4);
   Txt(g,status,x+115,y0+49,144,30,14,text,true);
@@ -96,18 +97,19 @@ partial class Monitor5 {
    else g.DrawArc(arc,px,py,141,141,-90f,3.6f*five);
   }
   Txt(g,Pct(five),px,py+30,141,57,36,ink,true,StringAlignment.Center);
-  Txt(g,L("preostalo"),px,py+81,141,28,16,sub,false,StringAlignment.Center);
-  Txt(g,L("5 sati  ·  do obnove"),x+210,y0+122,242,31,17,sub,true);
+  Txt(g,L("preostalo"),px,py+76,141,28,16,sub,false,StringAlignment.Center);
+  Txt(g,T("od 5 h kvote","of 5-hour quota"),px,py+100,141,20,12,sub,false,StringAlignment.Center);
+  Txt(g,T("Obnova limita za","Limit resets in"),x+210,y0+122,242,31,17,sub,true);
   Txt(g,LeftTime(until-t),x+207,y0+149,249,63,43,ink,true);
   Txt(g,c && idle && seen>0?L("Čeka prvu poruku"):When(until,t),x+211,y0+209,238,32,18,sub);
   Round(g,track,x+22,y0+279,425,1,1);
-  Txt(g,L("7 dana"),x+20,y0+289,81,36,17,ink,true);
-  Round(g,track,x+100,y0+302,206,11,6);
-  if(seven>0)Round(g,accent,x+100,y0+302,206f*seven/100,11,6);
+  Txt(g,T("Nedeljna kvota","Weekly quota"),x+20,y0+289,133,36,15,ink,true);
+  Round(g,track,x+150,y0+302,153,11,6);
+  if(seven>0)Round(g,accent,x+150,y0+302,153f*seven/100,11,6);
   Txt(g,seven<0?"—":Pct(seven)+L(" preostalo"),x+310,y0+289,139,36,16,ink,false,StringAlignment.Far);
   string note=c?(seen==0?(pref.Scan?L("Otvori Claude Desktop → Settings → Usage"):L("Ručni unos • tri tačke → Unesi tekst")):L(source)+L("  ·  promena u ")+TimeOnly(seen)):
     (!String.IsNullOrEmpty(s.error)?L(s.error):L("Provera u ")+TimeOnly(stamp)+L("   ·   Pretplata ")+(s.allowed==null?"—":s.allowed.Value?L("dostupna"):L("ograničena")));
-  Txt(g,note,x+20,y0+322,427,29,14,sub);
+  Txt(g,note,x+20,y0+322,333,29,13,sub);
  }
  protected override void OnPaint(PaintEventArgs e){
   base.OnPaint(e);Graphics g=e.Graphics;
@@ -116,13 +118,22 @@ partial class Monitor5 {
   if(ClientRectangle.Width<=0 || ClientRectangle.Height<=0)return;
   if(!small){
    using(var grad=new LinearGradientBrush(ClientRectangle,Hex("F4F9FF"),Hex("DCEBFC"),66f))g.FillRectangle(grad,ClientRectangle);
-   Round(g,blue,20,21,39,39,10);
-   for(int i=0;i<3;i++)Round(g,Color.White,29+8*i,40-i*5,5,11+i*5,2);
-   Txt(g,"AI Quota Monitor",68,12,239,55,23,ink,true);
-   if(!single)Txt(g,s.paused?L("Praćenje je pauzirano"):L("Samo praćenje  ·  bez slanja poruka modelima"),20,456,437,32,14,sub);
-   if(single)Txt(g,pref.Claude?(scanning?L("Proveravam otvoreni Usage…"):L(info)):L("Samo praćenje  ·  bez slanja poruka modelima"),16,500,475,32,14,sub);
-   else Txt(g,!pref.Claude?"":scanning?"Proveravam otvoreni Usage…":L(info),467,456,503,32,14,sub,false,StringAlignment.Far);
-  }else if(!single)Round(g,track,14,55,387,1,1);
+   if(opt.SystemTheme)g.Clear(SystemColors.Control);
+   g.DrawIcon(Icon,new Rectangle(16,16,48,48));
+   Txt(g,"AI Quota Monitor",71,10,220,34,22,ink,true);
+   Txt(g,T("Verzija","Version")+" 1.0.0 · Alpha 4",72,42,210,22,13,sub);
+   Txt(g,s.paused?L("Praćenje je pauzirano"):L("Samo praćenje  ·  bez slanja poruka modelima"),18,single?500:456,455,32,14,sub);
+   if(!single)Txt(g,!pref.Claude?"":scanning?L("Proveravam otvoreni Usage…"):L(info),470,456,355,32,13,sub,false,StringAlignment.Far);
+  }else{
+   Round(g,baseBg,0,0,420,38,0.1f);
+   g.DrawIcon(Icon,new Rectangle(10,5,28,28));
+   Txt(g,"AI Quota Monitor",43,0,214,38,18,ink,true);
+   Txt(g,L("Servis"),12,38,146,23,13,sub);
+   Txt(g,T("Preostalo","Remaining"),177,38,104,23,13,sub);
+   Txt(g,T("Obnova limita za","Limit resets in"),270,38,137,23,13,sub,false,StringAlignment.Far);
+   Round(g,track,12,61,396,1,1);
+   if(!single)Round(g,track,12,102,396,1,1);
+  }
   long t=Now();DrawCard(g,false,t);DrawCard(g,true,t);
  }
  Button Tool(string label,int x,int y,int w,EventHandler click){
@@ -132,30 +143,43 @@ partial class Monitor5 {
   b.Cursor=Cursors.Hand;Controls.Add(b);return b;
  }
  void SwitchMode(bool mini){
+  bool changed=small!=mini;
+  if(changed && mini)fullPos=Location;
   small=mini;
+  FormBorderStyle=small?FormBorderStyle.None:FormBorderStyle.FixedSingle;
   foreach(Button b in regular)b.Visible=!small;
-  pin.Visible=small;
-  pause.SetBounds(single?18:303,single?77:22,99,38);
-  mute.SetBounds(single?125:411,single?77:22,166,38);
-  history.SetBounds(single?299:586,single?77:22,96,38);
-  settings.SetBounds(single?339:691,22,149,38);
+  pin.Visible=hideMini.Visible=small;
+  pause.SetBounds(single?12:295,single?77:22,99,38);
+  mute.SetBounds(single?116:400,single?77:22,155,38);
+  history.SetBounds(single?276:561,single?77:22,96,38);
+  settings.SetBounds(single?344:663,22,149,38);
+  leave.SetBounds(single?236:860,22,100,38);
   left.Top=right.Top=single?154:105;right.Left=single?415:902;
-  compact.SetBounds(small?(single?498:412):single?402:849,small?(single?9:60):single?77:22,small?88:single?85:123,38);
-  pin.SetBounds(408,9,86,38);
-  compact.Text=small?L("Proširi"):single?"Mini":L("Mini prikaz");
+  refresh.SetBounds(376,single?453:404,100,32);
+  readNow.SetBounds(single?370:857,single?453:404,106,32);
+  if(small)compact.SetBounds(336,2,40,34);
+  else compact.SetBounds(single?380:849,single?77:453,single?112:123,38);
+  pin.SetBounds(291,2,40,34);hideMini.SetBounds(378,2,40,34);
+  compact.Text=small?"↗":L("Mini prikaz");
   TopMost=small && pinned;
-  ClientSize=small?(single?new Size(596,56):new Size(516,110)):(single?new Size(505,541):new Size(992,498));
+  ClientSize=small?new Size(420,single?103:145):(single?new Size(505,541):new Size(992,498));
+  if(changed && !small)Location=fullPos;
+  if(changed && small && opt.X!=int.MinValue)Location=new Point(opt.X,opt.Y);
   BackColor=small?Color.White:baseBg;
   Rectangle bounds=Screen.FromControl(this).WorkingArea;
   Left=Math.Max(bounds.Left,Math.Min(Left,bounds.Right-Width));Top=Math.Max(bounds.Top,Math.Min(Top,bounds.Bottom-Height));
   Render();
  }
+ Point fullPos,drag;bool moving;
  bool pinned=true;
  void Render(){
   left.Visible=!small && pref.Codex;right.Visible=!small && pref.Claude;
+  refresh.Visible=!small && pref.Codex;readNow.Visible=!small && pref.Claude;
+  refresh.Text=T("Osveži","Refresh");readNow.Text=L("Očitaj sada");
+  leave.Text="⏻ "+L("Izađi");
   pause.Text=s.paused?L("Nastavi"):L("Pauziraj");
-  mute.Text=s.muted?L("Obaveštenja · NE"):L("Obaveštenja · DA");
-  pin.Text=pinned?L("Otkači"):L("Zakači");
+  mute.Text=(s.muted?"○ ":"● ")+T("Obaveštenja","Notifications");
+  pin.Text=pinned?"●":"○";tips.SetToolTip(pin,pinned?L("Otkači"):L("Zakači"));
   Invalidate();
  }
  void History(){
@@ -193,23 +217,26 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-alpha.3";Icon=new Icon(Path.Combine(root,"clock.ico"));
+  Text="AI Quota Monitor 1.0.0-alpha.4";Icon=new Icon(Path.Combine(root,"clock.ico"));
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
-  mute=Tool("",411,22,166,delegate{s.muted=!s.muted;Save();Render();});
+  mute=Tool("",411,22,166,delegate{Alerts();});
   history=Tool(L("Istorija"),586,22,96,delegate{History();});
   settings=Tool(L("Podešavanja"),691,22,149,delegate{
    var menu=new ContextMenuStrip();
    menu.Items.Add(L("Otvori dnevnik"),null,delegate{Process.Start("notepad.exe","\""+log+"\"");});
    menu.Items.Add(L("Osveži aktivne servise"),null,delegate{due=scanDue=nextCheck=0;Poll();});
-   menu.Items.Add(L("Mini prikaz uvek na vrhu"),null,delegate{pinned=!pinned;Render();});
+   menu.Items.Add(L("Mini prikaz uvek na vrhu"),null,delegate{opt.Pin=pinned=!pinned;Store();Render();});
    ((ToolStripMenuItem)menu.Items[2]).Checked=pinned;
    menu.Items.Insert(0,new ToolStripMenuItem(L("Jezik i servisi"),null,delegate{if(Configure()){ApplyLanguage();Poll();}}));
-   menu.Items.Add(L("Izađi"),null,delegate{quit=true;Close();});
+   menu.Items.Insert(0,new ToolStripMenuItem(T("Opšta podešavanja","General settings"),null,delegate{General();}));
+   menu.Items.Insert(2,new ToolStripMenuItem(T("Obaveštenja","Notifications"),null,delegate{Alerts();}));
+   menu.Items.Add(new ToolStripSeparator());
+   menu.Items.Add(T("O aplikaciji","About"),null,delegate{About();});
    menu.Closed+=delegate{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));};menu.Show(settings,0,settings.Height);
   });
   compact=Tool(L("Mini prikaz"),849,22,123,delegate{SwitchMode(!small);});
-  pin=Tool(L("Otkači"),412,9,93,delegate{pinned=!pinned;TopMost=pinned;Render();});
+  pin=Tool(L("Otkači"),412,9,93,delegate{opt.Pin=pinned=!pinned;Store();TopMost=pinned;Render();});
   left=Tool("↗",415,105,48,delegate{Process.Start("https://chatgpt.com/codex/settings/usage");});
   tips.SetToolTip(left,L("Otvori ChatGPT Usage"));left.AccessibleName=L("Otvori ChatGPT Usage");
   actions.Items.Add(L("Očitaj sada"),null,delegate{if(pref.Scan)ScanUsage(true);else MessageBox.Show(L("Uključi očitavanje Desktopa u Podešavanjima."));});
@@ -217,7 +244,25 @@ partial class Monitor5 {
   actions.Items.Add(L("Otvori Usage na vebu"),null,delegate{Process.Start("https://claude.ai/settings/usage");});
   right=Tool("•••",902,105,48,delegate{actions.Show(right,0,right.Height);});
   tips.SetToolTip(right,L("Claude • očitavanje i ručni unos"));right.AccessibleName=L("Claude opcije");
-  regular=new[]{pause,mute,history,settings,left,right};
+  leave=Tool("",0,0,100,delegate{LeaveApp();});leave.ForeColor=Color.Firebrick;
+  hideMini=Tool("×",0,0,40,delegate{Close();});
+  refresh=Tool("",0,0,100,delegate{due=0;Poll();});
+  readNow=Tool("",0,0,106,delegate{if(pref.Scan)ScanUsage(true);else PasteUsage();});
+  regular=new[]{pause,mute,history,settings,left,right,leave,refresh,readNow};
+  MouseDown+=delegate(object obj,MouseEventArgs e){
+   if(!small && e.Y>=42 && e.Y<=65 && e.X>=70 && e.X<232){About();return;}
+   if(small && e.Y<38 && e.Button==MouseButtons.Left){drag=e.Location;Capture=moving=true;}
+  };
+  MouseMove+=delegate(object obj,MouseEventArgs e){
+   if(moving){Left+=e.X-drag.X;Top+=e.Y-drag.Y;return;}
+   if(small && e.Y>=61 && e.X>=165 && e.X<280){
+    bool c=single?pref.Claude:e.Y>=103;
+    string tip=T("Nedeljna kvota","Weekly quota")+" "+Pct(c?(we>Now()?week:-1):s.week);
+    if(tips.GetToolTip(this)!=tip)tips.SetToolTip(this,tip);
+   }else if(tips.GetToolTip(this)!="")tips.SetToolTip(this,"");
+  };
+  MouseUp+=delegate{if(moving){Capture=moving=false;opt.X=Left;opt.Y=Top;Store();}};
+
   DoubleClick+=delegate{SwitchMode(!small);};SwitchMode(false);
  }
 }

@@ -108,6 +108,7 @@ partial class Monitor5 {
   if(tray.ContextMenu!=null){
    tray.ContextMenu.MenuItems[0].Text=L("Otvori");
    tray.ContextMenu.MenuItems[1].Text=L("Izađi");
+   tray.ContextMenu.MenuItems[2].Text=T("O aplikaciji","About");
   }
   SwitchMode(small);
  }

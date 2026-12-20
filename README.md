@@ -1,6 +1,6 @@
 # AI Quota Monitor
 
-Windows desktop preview · 1.0.0-alpha.3 · English and Serbian (Latin) interface
+Windows desktop preview · 1.0.0-alpha.4 · English and Serbian (Latin) interface
 
 Check remaining five-hour and weekly allowances, compare reset times and keep a small window on top. The monitor never sends a prompt to start a session. This independent project is unaffiliated with OpenAI and Anthropic.
 
