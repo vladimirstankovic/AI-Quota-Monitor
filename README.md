@@ -10,9 +10,9 @@ Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.1
 [Download](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) · [Windows builds](https://github.com/vladimirstankovic/AI-Quota-Monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-1.md) · [FAQ](docs/FAQ.md)
 </div>
 
-![Windows dashboard showing sample ChatGPT and Claude quotas](docs/dashboard.png)
+![Windows dashboard showing ChatGPT and Claude quotas](docs/dashboard.png)
 
-*Windows build with simulated readings. The two percentages belong to separate services.*
+*Windows build, version 1.0.0 beta 1. The two percentages belong to separate services.*
 
 ## Try the beta
 
