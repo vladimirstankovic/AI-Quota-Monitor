@@ -121,7 +121,7 @@ partial class Monitor5 {
    if(opt.SystemTheme)g.Clear(SystemColors.Control);
    g.DrawIcon(Icon,new Rectangle(16,16,48,48));
    Txt(g,"AI Quota Monitor",71,10,single?190:220,34,single?19:22,ink,true);
-   Txt(g,T("Verzija","Version")+" 1.0.0 · Alpha 5",72,42,210,22,13,sub);
+   Txt(g,T("Verzija","Version")+" 1.0.0 · Beta 1",72,42,210,22,13,sub);
    Txt(g,s.paused?L("Praćenje je pauzirano"):L("Samo praćenje  ·  bez slanja poruka modelima"),18,single?500:456,455,32,14,sub);
    if(!single)Txt(g,!pref.Claude?"":scanning?L("Proveravam otvoreni Usage…"):L(info),470,456,355,32,13,sub,false,StringAlignment.Far);
   }else{
@@ -259,14 +259,14 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-alpha.5";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
+  Text="AI Quota Monitor 1.0.0-beta.1";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
   mute=Tool("",411,22,166,delegate{Alerts();});
   history=Tool(L("Istorija"),586,22,96,delegate{History();});
   settings=Tool(L("Podešavanja"),691,22,149,delegate{
    var menu=new ContextMenuStrip();
-   menu.Items.Add(L("Otvori dnevnik"),null,delegate{Process.Start("notepad.exe","\""+log+"\"");});
+   menu.Items.Add(L("Otvori dnevnik"),null,delegate{Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+log+"\"");});
    menu.Items.Add(L("Osveži aktivne servise"),null,delegate{due=scanDue=nextCheck=0;Poll();});
    menu.Items.Add(L("Mini prikaz uvek na vrhu"),null,delegate{opt.Pin=pinned=!pinned;Store();Render();});
    ((ToolStripMenuItem)menu.Items[2]).Checked=pinned;

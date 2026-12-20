@@ -1,3 +1,10 @@
+# 1.0.0-beta.1 — release candidate for testing
+
+- Validate local CLI paths and confirm a new Codex executable before use.
+- Include MIT license and privacy information with both packages.
+- Verify installer contents, portable file list and SHA-256 hashes in Windows CI.
+- Retain the existing preview profile and single-instance lock for upgrades.
+
 # 1.0.0-alpha.5 — Windows toolbar icons
 
 Draw pause, resume, bell, muted bell, history, settings and exit icons independently of font coverage.

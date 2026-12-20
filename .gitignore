@@ -26,3 +26,7 @@ cli.txt
 auth.json
 credentials.json
 test-error.txt
+options.json
+*.p12
+*.cer
+*.kdbx

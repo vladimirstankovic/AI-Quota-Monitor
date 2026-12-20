@@ -18,10 +18,18 @@ public sealed class Preferences {
   }
   return "";
  }
- public static bool Valid(string path){
-  return !String.IsNullOrWhiteSpace(path) && Path.IsPathRooted(path) &&
-   !path.StartsWith(@"\\") && String.Equals(Path.GetFileName(path),"codex.exe",StringComparison.OrdinalIgnoreCase) && File.Exists(path);
+ public static bool LocalPath(string path){
+  try{
+   if(String.IsNullOrWhiteSpace(path) || path.Length<4 || !Char.IsLetter(path[0]) ||
+      path[1]!=':' || path[2]!='\\' || path.IndexOf(':',2)>=0 ||
+      !String.Equals(path,Path.GetFullPath(path),StringComparison.OrdinalIgnoreCase) ||
+      !String.Equals(Path.GetFileName(path),"codex.exe",StringComparison.OrdinalIgnoreCase))return false;
+   DriveType kind=new DriveInfo(path.Substring(0,3)).DriveType;
+   return kind==DriveType.Fixed || kind==DriveType.Removable;
+  }catch{return false;}
  }
+ public static bool Valid(string path){return LocalPath(path) && File.Exists(path);}
+
 }
 partial class Monitor5 {
  Preferences pref=new Preferences();
@@ -92,7 +100,7 @@ partial class Monitor5 {
      bool sr=locale=="sr";
      bool found=preview || Preferences.Valid(cli);
      f.Text="AI Quota Monitor";
-     ver.Text=T("Verzija","Version")+" 1.0.0 · Alpha 5";
+     ver.Text=T("Verzija","Version")+" 1.0.0 · Beta 1";
      title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):L("Jezik i servisi");
      intro.Text=sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
      caption.Text=sr?"Jezik":"Language";
@@ -157,6 +165,9 @@ partial class Monitor5 {
     ok.Click+=delegate{
      if(!a.Checked && !b.Checked){MessageBox.Show(L("Odaberi bar jedan servis."));return;}
      if(a.Checked && !Preferences.Valid(cli)){MessageBox.Show(L("Pronađi zvanični codex.exe ili isključi ChatGPT."));return;}
+     if(a.Checked && (!pref.Codex || !String.Equals(pref.Cli,cli,StringComparison.OrdinalIgnoreCase)) &&
+        MessageBox.Show(f,T("Pokretati ovaj program za proveru kvote? Potvrdi samo ako je ovo zvanični Codex CLI.","Run this program for quota checks? Confirm only if this is the official Codex CLI.")+Environment.NewLine+cli,
+        "Codex CLI",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
      Preferences next=new Preferences{Language=locale,Codex=a.Checked,Claude=b.Checked,Scan=b.Checked && scan.Checked,History=hist.Checked,Cli=a.Checked?cli:""};
      try{
       File.WriteAllText(config+".tmp",new JavaScriptSerializer().Serialize(next));

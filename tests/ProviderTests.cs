@@ -7,6 +7,9 @@ partial class Monitor5 {
   testStage="Provider isolation";
   Preferences p=new Preferences();
   if(p.Codex || p.Claude || p.Scan || p.History || Preferences.Valid(""))throw new Exception("Defaults");
+  foreach(string path in new[]{@"codex.exe",@"C:codex.exe",@"\codex.exe",@"\\host\share\codex.exe",@"C:\folder\..\codex.exe",@"C:\test\other.exe","C:\\bad\\\0codex.exe"})
+   if(Preferences.LocalPath(path))throw new Exception("Rejected CLI path accepted");
+  if(!Preferences.LocalPath(Path.Combine(Path.GetPathRoot(Environment.SystemDirectory),"codex.exe")))throw new Exception("Local path");
   long t=Now();
   testStage="Notification thresholds, stale data, reset, and restart";
   var o=new Options{Reset=true};

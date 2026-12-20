@@ -17,7 +17,7 @@ foreach($n in 'UIAutomationClient','UIAutomationTypes','WindowsBase'){
 try{
  & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:src\clock.ico @refs "/out:$exe" src\Monitor.cs src\Design.cs src\Usage.cs src\Preferences.cs tests\ProviderTests.cs tests\LayoutTests.cs src\Language.cs src\Options.cs /reference:Microsoft.CSharp.dll
  if($LASTEXITCODE){throw 'C# compilation failed.'}
- Copy-Item src\clock.ico,docs\START.txt -Destination $work
+ Copy-Item src\clock.ico,docs\START.txt,LICENSE,PRIVACY.md -Destination $work
  $check=Start-Process $exe -ArgumentList '--test' -WorkingDirectory $work -PassThru
  if(!$check.WaitForExit(45000)){$check.Kill();throw 'Self-test timed out.'}
  if($check.ExitCode -ne 0){
@@ -28,10 +28,10 @@ try{
  $previewFolder=Join-Path $root 'build\previews'
  New-Item -ItemType Directory -Force -Path $previewFolder | Out-Null
  Copy-Item "$work\TestData\previews\*.png" -Destination $previewFolder -Force
- $name='AI-Quota-Monitor-1.0.0-alpha.5'
+ $name='AI-Quota-Monitor-1.0.0-beta.1'
  $portable=Join-Path $root 'build\portable'
  New-Item -ItemType Directory -Path $portable -Force | Out-Null
- $files=@('AIQuotaMonitor.exe','clock.ico','START.txt')
+ $files=@('AIQuotaMonitor.exe','clock.ico','START.txt','LICENSE','PRIVACY.md')
  foreach($item in $files){Copy-Item -LiteralPath "$work\$item" -Destination $portable -Force}
  [IO.File]::WriteAllText("$portable\portable.flag",'1')
  $pack=@(($files+'portable.flag') | ForEach-Object {Join-Path $portable $_})
