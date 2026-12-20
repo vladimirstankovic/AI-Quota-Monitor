@@ -1,0 +1,21 @@
+AI Quota Monitor • 1.0.0-alpha.1
+Probni program za Windows 10/11 x64. Interfejs je na srpskom.
+
+Ako si preuzeo izvorni paket, raspakuj ga u nov folder i pokreni Test-Portable.cmd. Potrebni su Windows PowerShell 5.1 i .NET Framework 4.8. Ako već imaš prenosivi paket sa izvršnim programom, raspakuj ga i pokreni AIQuotaMonitor.exe. Ovo izdanje ne menja prethodni monitor. Zatvori ga preko menija Izađi dok testiraš novu verziju da ne dobiješ dvostruka obaveštenja.
+
+Pri prvom pokretanju izaberi bar jedan servis. Izbor menjaš preko Podešavanja → Izbor servisa i istorija. Nema automatskog slanja poruka, kupovine kredita ni aktiviranja novog perioda.
+
+ChatGPT / Codex
+Proveri da li putanja vodi do tvog zvaničnog lokalnog codex.exe koji podržava app-server. Ako program nije pronađen, klikni Pronađi CLI. Potrebna je postojeća ChatGPT prijava. Ako nemaš Codex, ostavi ovu opciju isključenu. Program proverava kvotu približno svakog minuta.
+
+Claude
+Odaberi Claude za samostalni rad bez Codexa. Tri tačke → Unesi tekst. Kopiraj od Current session do nedeljnog procenta This week iz engleskog prikaza Usage. Unosi procente potrošnje. Za probu možeš da koristiš sledeći tekst, koji simulira period pre prve poruke
+Current session Starts with your first message 0% This week Resets Tuesday 11:00 AM 21%
+Očekuje se 100% za trenutnu sesiju i 79% za nedelju ako navedeno vreme obnove nije prošlo tog dana. Potom unesi stvarne podatke.
+Za eksperimentalno automatsko očitavanje uključi opciju Desktop i ostavi otvoren Claude Desktop → Settings → Usage. Za ručnu proveru izaberi tri tačke → Očitaj sada. Ako podaci nisu dostupni, koristi unos teksta. Ova verzija ne koristi Claude Code prečicu starog monitora.
+
+Prikaz
+Krug prikazuje preostalu petočasovnu kvotu. Traka je nedeljna kvota. Žuta oznaka upozorava na pauzu, ograničenje ili zastareo podatak. Vreme za Claude označava poslednju promenu podatka. Mini prikaz može da ostane iznad ostalih prozora. X skriva prozor, opcija Izađi gasi proces. Pauza obustavlja nove provere. Isključivanje istorije zaustavlja nova beleženja, raniji zapisi ostaju.
+
+Uklanjanje
+Prenosiva verzija čuva podatke u Data pored programa. Pri lokalnom testiranju to je build\portable\Data. Zatvori program i ukloni folder prenosive kopije. Instaliranu verziju ukloni kroz Windows Settings → Apps. Lične podatke po potrebi zasebno obriši iz %LOCALAPPDATA%\AIQuotaMonitorPreview\Data. Ovo izdanje ne dira podešavanja ostalih aplikacija.

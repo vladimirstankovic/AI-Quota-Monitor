@@ -1,0 +1,50 @@
+param([switch]$Installer,[switch]$Run)
+$ErrorActionPreference='Stop'
+$root=$PSScriptRoot
+if(!$root){$root=(Get-Location).Path}
+Set-Location -LiteralPath $root
+$fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+$csc=Join-Path $fx 'csc.exe'
+if(!(Test-Path $csc)){throw 'Windows x64 and .NET Framework 4.8 required.'}
+$dist=Join-Path $root 'dist'
+$work=Join-Path $root ('build\'+[guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Force -Path $dist,$work | Out-Null
+$exe=Join-Path $work 'AIQuotaMonitor.exe'
+$refs=@('System.Windows.Forms','System.Drawing','System.Web.Extensions','System.Core') | ForEach-Object {"/reference:$_.dll"}
+foreach($n in 'UIAutomationClient','UIAutomationTypes','WindowsBase'){
+ $refs+="/reference:$fx\WPF\$n.dll"
+}
+try{
+ & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:src\clock.ico @refs "/out:$exe" src\Monitor.cs src\Design.cs src\Usage.cs src\Preferences.cs tests\ProviderTests.cs
+ if($LASTEXITCODE){throw 'C# compilation failed.'}
+ Copy-Item src\clock.ico,docs\START.txt -Destination $work
+ $check=Start-Process $exe -ArgumentList '--test' -WorkingDirectory $work -PassThru
+ if(!$check.WaitForExit(45000)){$check.Kill();throw 'Self-test timed out.'}
+ if($check.ExitCode -ne 0){
+  if(Test-Path "$work\test-error.txt"){Get-Content "$work\test-error.txt" | Out-Host}
+  throw 'Self-test failed.'
+ }
+ Write-Host 'Self-tests passed.'
+ $name='AI-Quota-Monitor-1.0.0-alpha.1'
+ $portable=Join-Path $root 'build\portable'
+ New-Item -ItemType Directory -Path $portable -Force | Out-Null
+ $files=@('AIQuotaMonitor.exe','clock.ico','START.txt')
+ foreach($item in $files){Copy-Item -LiteralPath "$work\$item" -Destination $portable -Force}
+ [IO.File]::WriteAllText("$portable\portable.flag",'1')
+ $pack=@(($files+'portable.flag') | ForEach-Object {Join-Path $portable $_})
+ $zip=Join-Path $dist "$name-portable-x64.zip"
+ Compress-Archive -LiteralPath $pack -DestinationPath $zip -Force
+ $artifacts=@($zip)
+ if($Installer){
+  $compiler=Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
+  if(!$compiler){$compiler="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"}
+  if(!(Test-Path $compiler)){throw 'Install Inno Setup 6 or put ISCC.exe on PATH.'}
+  & $compiler /Qp installer\monitor.iss
+  if($LASTEXITCODE){throw 'Inno Setup failed.'}
+  $artifacts+=Join-Path $dist "$name-setup-x64.exe"
+ }
+ $lines=foreach($f in $artifacts){(Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+(Split-Path $f -Leaf)}
+ Set-Content -LiteralPath "$dist\SHA256SUMS.txt" -Value $lines -Encoding ASCII
+ Write-Host "Packages in $dist"
+ if($Run){Start-Process "$portable\AIQuotaMonitor.exe" -WorkingDirectory $portable}
+}finally{Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue}

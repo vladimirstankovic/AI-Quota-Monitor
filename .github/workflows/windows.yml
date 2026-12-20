@@ -1,0 +1,31 @@
+name: Windows preview
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Find installer compiler
+        shell: powershell
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { throw "Inno Setup installation failed" }
+          }
+      - name: Compile and run offline tests
+        shell: powershell
+        run: .\build.ps1 -Installer
+      - name: Test install and removal on clean runner
+        shell: powershell
+        run: .\tests\Install-Smoke.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64-preview
+          path: dist/*
+          if-no-files-found: error

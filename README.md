@@ -1,2 +1,38 @@
-# ai-quota-monitor
-Lightweight Windows desktop application for monitoring AI subscription usage, quotas and reset times.
+# AI Quota Monitor
+
+Windows desktop preview · 1.0.0-alpha.1 · Serbian interface
+
+Check remaining five-hour and weekly allowances, compare reset times and keep a small window on top. The monitor never sends a prompt to start a session. This independent project is unaffiliated with OpenAI and Anthropic.
+
+**Status** — Source preview. Windows build and clean-machine tests are pending. No public installer is published. Do not distribute the development folder as a ready-to-run release.
+
+## Choose your providers
+
+| Provider | Input | Limitations |
+| --- | --- | --- |
+| ChatGPT / Codex | Locally installed Codex CLI with ChatGPT sign-in | Reads the Codex bucket returned by the App Server. Shared limits depend on the plan. |
+| Claude | Paste the English Usage section manually | The saved snapshot does not refresh itself. |
+| Claude Desktop (experimental) | Explicit opt-in to Windows UI Automation | Requires the English Usage screen to be open and accessible. A UI change can break detection. |
+
+You can enable either service or both. Missing data is shown as a dash. An expired countdown does not confirm that an allowance has renewed. Compare stale values with the official usage view. No model key or Python runtime is required. This alpha does not import the prototype's CLI status-line bridge.
+
+## Test from source on Windows
+
+1. Use Windows 10 or 11 x64 with Windows PowerShell 5.1 and .NET Framework 4.8, including WPF assemblies. Extract the complete archive into a new writable folder.
+2. Review and run **Test-Portable.cmd** as a standard user. This builds locally, runs offline tests and opens a separate preview. Close the preview before building again.
+3. Check the selected Codex executable path before enabling it. For Claude-only mode leave Codex unchecked. Local history and Desktop scanning are off by default.
+4. Exit from the tray menu. Delete the extracted test directory to remove the portable preview and its data. Keep any history you want first.
+
+The preview has a separate mutex and data directory from the previous personal build. Close that build during testing to avoid duplicate status reads and reminders.
+
+[Uputstvo na srpskom](docs/START.txt) · [Privacy](PRIVACY.md) · [Test matrix](tests/MANUAL.md)
+
+## Build and package
+
+Run Windows PowerShell from the repository root. Run `./build.ps1` to build the portable package. For the installer use `./build.ps1 -Installer` with Inno Setup 6 on PATH or in its standard installation folder. Outputs go to **dist**. The build never includes the portable Data directory.
+
+The Windows workflow builds on push, pull request or manual dispatch. It uploads a portable ZIP, per-user installer and SHA-256 file as workflow artifacts after smoke testing. No release or remote publication is automatic. Use a disposable Windows machine to verify sign-in, refresh and uninstall before tagging a release.
+
+## Before public release
+
+Choose licensing and copyright ownership, review brand graphics, complete English UI localization, run Windows tests, verify the experimental provider, and evaluate signing the installer. No open-source license has been granted yet. Keep the repository private until those decisions are made.
