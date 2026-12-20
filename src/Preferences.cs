@@ -135,7 +135,7 @@ partial class Monitor5 {
        using(Bitmap image=new Bitmap(f.Width,f.Height)){
         f.DrawToBitmap(image,new Rectangle(Point.Empty,f.Size));
         using(Graphics canvas=Graphics.FromImage(image)){
-         for(int z=f.Controls.Count-1;z>=0;z--){Control child=f.Controls[z];
+         foreach(Control child in new Control[]{brand,ver,title,intro,caption,lang,a,desc,location,browse,b,manual,scan,hist,msg,cancel,ok,badge}){
           using(Bitmap part=new Bitmap(child.Width,child.Height)){
            PreviewControl(child,part);
            canvas.DrawImageUnscaled(part,child.Location);

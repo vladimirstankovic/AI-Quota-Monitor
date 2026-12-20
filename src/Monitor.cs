@@ -126,7 +126,7 @@ partial class Monitor5 : Form {
   d["source"]=from;
   string path="usage.json";
   string json=new JavaScriptSerializer().Serialize(d);
-  if(File.Exists(path) && File.ReadAllText(path)==json){File.SetLastWriteTimeUtc(path,DateTime.UtcNow);nextCheck=0;return;}
+  if(File.Exists(path) && File.ReadAllText(path)==json)return;
   File.WriteAllText(path+".tmp",json);
   if(File.Exists(path))File.Replace(path+".tmp",path,null);else File.Move(path+".tmp",path);
   nextCheck=0;

@@ -15,7 +15,7 @@ Očekuje se 100% za trenutnu sesiju i 79% za nedelju ako navedeno vreme obnove n
 Za eksperimentalno automatsko očitavanje uključi opciju Desktop i ostavi otvoren Claude Desktop → Settings → Usage. Za ručnu proveru izaberi tri tačke → Očitaj sada. Ako podaci nisu dostupni, koristi unos teksta. Ova verzija ne koristi Claude Code prečicu starog monitora.
 
 Prikaz
-Krug prikazuje preostalu petočasovnu kvotu. Traka je nedeljna kvota. Žuta oznaka upozorava na pauzu, ograničenje ili zastareo podatak. Vreme za Claude označava poslednje uspešno očitavanje. Ako je ekran Usage zastareo, proveri stvarno stanje u Claude aplikaciji. Mini prikaz može da ostane iznad ostalih prozora. X skriva prozor, opcija Izađi gasi proces. Pauza obustavlja nove provere. Isključivanje istorije zaustavlja nova beleženja, raniji zapisi ostaju.
+Krug prikazuje preostalu petočasovnu kvotu. Traka je nedeljna kvota. Žuta oznaka upozorava na pauzu, ograničenje ili zastareo podatak. Vreme za Claude označava poslednju promenu podataka. Ako se vrednosti ne menjaju duže od dva minuta, upozorenja se preskaču. Ako je ekran Usage zastareo, proveri stvarno stanje u Claude aplikaciji. Mini prikaz može da ostane iznad ostalih prozora. X skriva prozor, opcija Izađi gasi proces. Pauza obustavlja nove provere. Isključivanje istorije zaustavlja nova beleženja, raniji zapisi ostaju.
 
 Uklanjanje
 Prenosiva verzija čuva podatke u Data pored programa. Pri lokalnom testiranju to je build\portable\Data. Zatvori program i ukloni folder prenosive kopije. Instaliranu verziju ukloni kroz Windows Settings → Apps. Lične podatke po potrebi zasebno obriši iz %LOCALAPPDATA%\AIQuotaMonitorPreview\Data. Ovo izdanje ne dira podešavanja ostalih aplikacija.

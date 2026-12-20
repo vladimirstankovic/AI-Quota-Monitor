@@ -107,7 +107,7 @@ partial class Monitor5 {
   Round(g,track,x+150,y0+302,153,11,6);
   if(seven>0)Round(g,accent,x+150,y0+302,153f*seven/100,11,6);
   Txt(g,seven<0?"—":Pct(seven)+L(" preostalo"),x+310,y0+289,139,36,16,ink,false,StringAlignment.Far);
-  string note=c?(seen==0?(pref.Scan?L("Otvori Claude Desktop → Settings → Usage"):L("Ručni unos • tri tačke → Unesi tekst")):L(source)+L("  ·  očitano u ")+TimeOnly(seen)):
+  string note=c?(seen==0?(pref.Scan?L("Otvori Claude Desktop → Settings → Usage"):L("Ručni unos • tri tačke → Unesi tekst")):L(source)+L("  ·  promena u ")+TimeOnly(seen)):
     (!String.IsNullOrEmpty(s.error)?L(s.error):L("Provera u ")+TimeOnly(stamp)+L("   ·   Pretplata ")+(s.allowed==null?"—":s.allowed.Value?L("dostupna"):L("ograničena")));
   Txt(g,note,x+20,y0+322,333,29,13,sub);
  }
