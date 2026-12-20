@@ -29,3 +29,8 @@ jobs:
           name: windows-x64-preview
           path: dist/*
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: interface-previews
+          path: build/previews/*.png
+          if-no-files-found: error

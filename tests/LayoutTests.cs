@@ -1,0 +1,50 @@
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Windows.Forms;
+using System.Collections.Generic;
+partial class Monitor5 {
+ void PreviewTest(){
+  string previous=locale;
+  Directory.CreateDirectory("previews");
+  source="Claude Desktop";info="Pročitano iz Claude Desktopa";s.allowed=true;
+  foreach(string language in new[]{"sr","en"}){
+   foreach(string mode in new[]{"both","claude","codex"}){
+    pref.Language=language;pref.Codex=mode!="claude";pref.Claude=mode!="codex";
+    ApplyLanguage();
+    foreach(bool mini in new[]{false,true}){
+     string label=language+"-"+mode+(mini?"-mini":"-full");
+     testStage=label;
+     SwitchMode(mini);
+     if(settings.Text!=(language=="sr"?"Podešavanja":"Settings"))throw new Exception("Language");
+     List<Button> shown=new List<Button>();
+     if(mini)shown.Add(pin);
+     else{
+      shown.AddRange(new[]{pause,mute,history,settings});
+      if(pref.Claude)shown.Add(right);
+      if(pref.Codex)shown.Add(left);
+     }
+     shown.Add(compact);
+     using(Bitmap b=new Bitmap(ClientSize.Width,ClientSize.Height)){
+      using(Graphics g=Graphics.FromImage(b)){
+       g.Clear(BackColor);
+       OnPaint(new PaintEventArgs(g,ClientRectangle));
+       foreach(Button button in shown){
+        if(!ClientRectangle.Contains(button.Bounds))throw new Exception("Bounds "+button.Text);
+        foreach(Button other in shown)
+         if(other!=button && button.Bounds.IntersectsWith(other.Bounds))throw new Exception("Overlap "+button.Text);
+        using(Bitmap buffer=new Bitmap(button.Width,button.Height)){
+         button.DrawToBitmap(buffer,new Rectangle(Point.Empty,button.Size));
+         g.DrawImageUnscaled(buffer,button.Location);
+        }
+       }
+      }
+      b.Save(Path.Combine("previews",label+".png"),ImageFormat.Png);
+     }
+    }
+   }
+  }
+  pref.Codex=pref.Claude=true;pref.Language=previous;ApplyLanguage();
+ }
+}

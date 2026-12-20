@@ -67,7 +67,7 @@ partial class Monitor5 : Form {
    p.BeginErrorReadLine();
    using(var timer=new System.Threading.Timer(delegate(object o){try{p.Kill();}catch{}},null,35000,-1)){
     try{
-     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-alpha.1"}});
+     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-alpha.2"}});
      p.StandardInput.WriteLine("{\"method\":\"initialized\",\"params\":{}}");
      D account=Val(Call(p,2,"account/read",new{refreshToken=false}),"account") as D;
      if(!object.Equals(Val(account,"type"),"chatgpt"))throw new UnauthorizedAccessException();
@@ -127,16 +127,16 @@ partial class Monitor5 : Form {
   nextCheck=0;
  }
  void PasteUsage(){
-  if(s.paused){MessageBox.Show("Prvo nastavi praćenje.");return;}
+  if(s.paused){MessageBox.Show(L("Prvo nastavi praćenje."));return;}
   using(Form f=new Form()){
-   f.Text="Nalepi deo Usage od Current session do procenta za This week";
+   f.Text=L("Nalepi deo Usage od Current session do procenta za This week");
    f.ClientSize=new Size(565,235);f.StartPosition=FormStartPosition.CenterParent;
    TextBox box=new TextBox();box.Multiline=true;box.ScrollBars=ScrollBars.Vertical;box.SetBounds(12,12,540,160);f.Controls.Add(box);
-   Button ok=new Button();ok.Text="Učitaj";ok.SetBounds(420,182,132,38);f.Controls.Add(ok);
+   Button ok=new Button();ok.Text=L("Učitaj");ok.SetBounds(420,182,132,38);f.Controls.Add(ok);
    ok.Click+=delegate{
     D d=Usage.Parse(box.Text,DateTime.Now);
-    if(d.Count==0){MessageBox.Show("Nedostaju oznake, procenti ili vreme obnove.");return;}
-    try{StoreUsage(d,"Ručni unos");f.Close();}catch{MessageBox.Show("Upis nije uspeo.");}
+    if(d.Count==0){MessageBox.Show(L("Nedostaju oznake, procenti ili vreme obnove."));return;}
+    try{StoreUsage(d,"Ručni unos");f.Close();}catch{MessageBox.Show(L("Upis nije uspeo."));}
    };
    f.ShowDialog(this);
   }
@@ -164,7 +164,7 @@ partial class Monitor5 : Form {
    if(!s.muted && end>t && end-t<=600 && end>s.claudeNotified+90){
     s.claudeNotified=end;Save();
     if(!s.paused){
-     tray.ShowBalloonTip(10000,"Claude","Oko "+Math.Max(1,(end-t+59)/60)+" min do obnove prema poslednjem podatku.",ToolTipIcon.Info);
+     tray.ShowBalloonTip(10000,"Claude",L("Oko ")+Math.Max(1,(end-t+59)/60)+L(" min do obnove prema poslednjem podatku."),ToolTipIcon.Info);
      Log("Claude • podsetnik prosleđen Windowsu");
     }
    }
@@ -188,7 +188,7 @@ partial class Monitor5 : Form {
    if(Alert(s,Now())){
     s.notified=s.reset;Save();
     if(!s.paused){
-     tray.ShowBalloonTip(10000,"Codex 5h","Obnova za oko "+Math.Max(1,(s.reset-Now()+59)/60)+" min. Preostalo je "+s.h+"%.",ToolTipIcon.Info);
+     tray.ShowBalloonTip(10000,"Codex 5h",L("Obnova za oko ")+Math.Max(1,(s.reset-Now()+59)/60)+L(" min. Preostalo je ")+s.h+"%.",ToolTipIcon.Info);
      Log("Obaveštenje prosleđeno Windowsu");
     }
    }
@@ -203,7 +203,7 @@ partial class Monitor5 : Form {
   Design();
   if(testOnly)return;
   tray.Icon=Icon;tray.Text=Text;tray.Visible=true;tray.DoubleClick+=delegate{OpenPanel();};
-  tray.ContextMenu=new ContextMenu(new[]{new MenuItem("Otvori",delegate{OpenPanel();}),new MenuItem("Izađi",delegate{quit=true;Close();})});
+  tray.ContextMenu=new ContextMenu(new[]{new MenuItem(L("Otvori"),delegate{OpenPanel();}),new MenuItem(L("Izađi"),delegate{quit=true;Close();})});
   FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!quit && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
   Shown+=delegate{if(hidden)Hide();Poll();};
   tick.Interval=1000;tick.Tick+=delegate{
@@ -232,6 +232,7 @@ partial class Monitor5 : Form {
   using(Monitor5 form=new Monitor5(false,true)){
    form.pref.Codex=form.pref.Claude=true;form.s.h=40;form.s.week=89;form.s.reset=Now()+3107;form.s.checkedAt=Now();
    form.cf=88;form.week=77;form.end=Now()+15672;form.we=Now()+100000;form.seen=Now()-180;
+   form.PreviewTest();
    foreach(bool mini in new[]{false,true}){
     testStage=mini?"Mini layout":"Main layout";
     form.SwitchMode(mini);
@@ -264,15 +265,15 @@ partial class Monitor5 : Form {
  [STAThread] static int Main(string[] args){
   string data=File.Exists(Path.Combine(root,"portable.flag"))?Path.Combine(root,"Data"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AIQuotaMonitorPreview","Data");
   if(args.Length>0 && args[0]=="--test")data=Path.Combine(root,"TestData");
-  try{Directory.CreateDirectory(data);Directory.SetCurrentDirectory(data);}catch{MessageBox.Show("Nema dozvole za lokalni upis.");return 2;}
+  try{Directory.CreateDirectory(data);Directory.SetCurrentDirectory(data);}catch{MessageBox.Show(L("Nema dozvole za lokalni upis."));return 2;}
   state=Path.Combine(data,"state.json");log=Path.Combine(data,"activity.log");
   string mode=args.Length>0?args[0]:"";
   if(mode=="--test"){try{Test();return 0;}catch(Exception e){File.WriteAllText(Path.Combine(root,"test-error.txt"),"Test: "+testStage+Environment.NewLine+e.GetType().Name+" "+e.Message+Environment.NewLine+e.StackTrace);return 1;}}
   bool fresh;
   using(var mutex=new System.Threading.Mutex(true,@"Local\AIQuotaMonitorAlpha1",out fresh)){
-   if(!fresh){if(mode!="--tray")MessageBox.Show("Monitor već radi. Otvori ga preko ikone pored sata.");return 0;}
+   if(!fresh){if(mode!="--tray")MessageBox.Show(L("Monitor već radi. Otvori ga preko ikone pored sata."));return 0;}
    Application.EnableVisualStyles();
-   using(Monitor5 f=new Monitor5(mode=="--tray")){if(f.SetupProfile())Application.Run(f);f.tray.Dispose();}
+   using(Monitor5 f=new Monitor5(mode=="--tray")){if(f.SetupProfile()){f.ApplyLanguage();Application.Run(f);}f.tray.Dispose();}
   }
   return 0;
  }

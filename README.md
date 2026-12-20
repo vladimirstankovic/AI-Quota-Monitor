@@ -1,10 +1,10 @@
 # AI Quota Monitor
 
-Windows desktop preview · 1.0.0-alpha.1 · Serbian interface
+Windows desktop preview · 1.0.0-alpha.2 · English and Serbian (Latin) interface
 
 Check remaining five-hour and weekly allowances, compare reset times and keep a small window on top. The monitor never sends a prompt to start a session. This independent project is unaffiliated with OpenAI and Anthropic.
 
-**Status** — Source preview. Windows build and clean-machine tests are pending. No public installer is published. Do not distribute the development folder as a ready-to-run release.
+**Status** — Source preview. Check the latest Windows workflow for build and clean-machine test results. No public installer is published. Do not distribute the development folder as a ready-to-run release.
 
 ## Choose your providers
 
@@ -20,7 +20,7 @@ You can enable either service or both. Missing data is shown as a dash. An expir
 
 1. Use Windows 10 or 11 x64 with Windows PowerShell 5.1 and .NET Framework 4.8, including WPF assemblies. Extract the complete archive into a new writable folder.
 2. Review and run **Test-Portable.cmd** as a standard user. This builds locally, runs offline tests and opens a separate preview. Close the preview before building again.
-3. Check the selected Codex executable path before enabling it. For Claude-only mode leave Codex unchecked. Local history and Desktop scanning are off by default.
+3. Pick a language on first launch or change it under Settings → Language and providers. Check the selected Codex executable path before enabling it. For Claude-only mode leave Codex unchecked. Local history and Desktop scanning are off by default.
 4. Exit from the tray menu. Delete the extracted test directory to remove the portable preview and its data. Keep any history you want first.
 
 The preview has a separate mutex and data directory from the previous personal build. Close that build during testing to avoid duplicate status reads and reminders.
@@ -35,4 +35,4 @@ The Windows workflow builds on push, pull request or manual dispatch. It uploads
 
 ## Before public release
 
-Choose licensing and copyright ownership, review brand graphics, complete English UI localization, run Windows tests, verify the experimental provider, and evaluate signing the installer. No open-source license has been granted yet. Keep the repository private until those decisions are made.
+Choose licensing and copyright ownership, review brand graphics, run Windows tests, verify the experimental provider, and evaluate signing the installer. No open-source license has been granted yet. Keep the repository private until those decisions are made.

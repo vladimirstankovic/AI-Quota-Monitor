@@ -1,9 +1,9 @@
-AI Quota Monitor • 1.0.0-alpha.1
-Probni program za Windows 10/11 x64. Interfejs je na srpskom.
+AI Quota Monitor • 1.0.0-alpha.2
+Probni program za Windows 10/11 x64. Pri prvom pokretanju odaberi Srpski (latinica) ili English. Jezik se menja i preko Podešavanja → Jezik i servisi (Settings → Language and providers).
 
 Ako si preuzeo izvorni paket, raspakuj ga u nov folder i pokreni Test-Portable.cmd. Potrebni su Windows PowerShell 5.1 i .NET Framework 4.8. Ako već imaš prenosivi paket sa izvršnim programom, raspakuj ga i pokreni AIQuotaMonitor.exe. Ovo izdanje ne menja prethodni monitor. Zatvori ga preko menija Izađi dok testiraš novu verziju da ne dobiješ dvostruka obaveštenja.
 
-Pri prvom pokretanju izaberi bar jedan servis. Izbor menjaš preko Podešavanja → Izbor servisa i istorija. Nema automatskog slanja poruka, kupovine kredita ni aktiviranja novog perioda.
+Pri prvom pokretanju izaberi bar jedan servis. Izbor menjaš preko Podešavanja → Jezik i servisi. Nema automatskog slanja poruka, kupovine kredita ni aktiviranja novog perioda.
 
 ChatGPT / Codex
 Proveri da li putanja vodi do tvog zvaničnog lokalnog codex.exe koji podržava app-server. Ako program nije pronađen, klikni Pronađi CLI. Potrebna je postojeća ChatGPT prijava. Ako nemaš Codex, ostavi ovu opciju isključenu. Program proverava kvotu približno svakog minuta.

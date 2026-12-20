@@ -10,6 +10,7 @@ partial class Monitor5 {
  static readonly Color ink=Hex("142235"),blue=Hex("1259B9"),sub=Hex("475D76"),baseBg=Hex("EAF3FF"),track=Hex("DFE9F5");
  static readonly Color mint=Hex("1EAF82"),orange=Hex("DB7049");
  bool small;
+ bool single {get{return pref.Codex!=pref.Claude;}}
  Button pause,mute,compact,pin,history,settings,left,right;
  Button[] regular;
  ToolTip tips=new ToolTip();
@@ -36,9 +37,9 @@ partial class Monitor5 {
  static string Pct(int n){return n<0?"—":n+"%";}
  static string LeftTime(long seconds){return seconds<=0?"--:--:--":TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss");}
  static string When(long epoch,long t){
-  if(epoch<=t)return "Čeka se obnova";
+  if(epoch<=t)return L("Čeka se obnova");
   DateTime date=new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc).AddSeconds(epoch).ToLocalTime();
-  return (date.Date==DateTime.Today?"Danas":date.Date==DateTime.Today.AddDays(1)?"Sutra":date.ToString("dd.MM."))+" u "+date.ToString("HH:mm");
+  return (date.Date==DateTime.Today?L("Danas"):date.Date==DateTime.Today.AddDays(1)?L("Sutra"):date.ToString("dd.MM."))+L(" u ")+date.ToString("HH:mm");
  }
  static string TimeOnly(long t){return t<=0?"—":Stamp(t).Substring(13).Trim();}
  static void Logo(Graphics g,float x,float y,bool claude,float size){
@@ -57,27 +58,19 @@ partial class Monitor5 {
  }
  void DrawCard(Graphics g,bool c,long t){
   bool enabled=c?pref.Claude:pref.Codex;
-  if(!enabled){
-   if(small){Txt(g,(c?"Claude":"ChatGPT")+"   ·   isključeno",14,c?60:6,380,46,16,sub);return;}
-   int pos=c?505:18;
-   Round(g,Color.White,pos,84,469,362,17);
-   Txt(g,c?"Claude":"ChatGPT",pos+26,113,320,44,24,sub,true);
-   Txt(g,"Isključeno",pos+26,214,412,40,24,ink,true);
-   Txt(g,"Podešavanja → Izbor servisa",pos+26,263,412,40,17,sub);
-   return;
-  }
+  if(!enabled)return;
   int five=c?(end>t?cf:idle && seen>0?100:-1):s.h;
   int seven=c?(we>t?week:-1):s.week;
   long until=c?end:s.reset,stamp=c?seen:s.checkedAt;
   bool old=stamp<=0 || stamp>t || t-stamp>(c?120:105) || (until>0 && until<=t) || (!c && !String.IsNullOrEmpty(s.error));
   bool warning=old || s.paused || (!c && s.allowed==false);
-  string status=s.paused?"Pauzirano":stamp==0?"Čekam podatke":old?"Poslednje poznato":c && idle?"Čeka prvu poruku":!c && s.allowed==false?"Ograničeno":c?"Očitano":"Ažurno";
+  string status=s.paused?L("Pauzirano"):stamp==0?L("Čekam podatke"):old?L("Poslednje poznato"):c && idle?L("Čeka prvu poruku"):!c && s.allowed==false?L("Ograničeno"):c?L("Očitano"):L("Ažurno");
   Color accent=c?orange:mint;
   Color wash=warning?Hex("FFF0CF"):Hex("DEF7EC");
   Color text=warning?Hex("864500"):Hex("086A49");
   string name=c?"Claude":"ChatGPT";
   if(small){
-   int y=c?60:6;
+   int y=single?6:c?60:6;
    Logo(g,14,y+7,c,32);
    Txt(g,name,54,y,137,46,16,ink,true);
    Round(g,warning?Hex("E4991C"):mint,190,y+19,9,9,5);
@@ -86,7 +79,7 @@ partial class Monitor5 {
    Txt(g,LeftTime(until-t),290,y,108,46,20,ink,true,StringAlignment.Center);
    return;
   }
-  int x=c?505:18,y0=84;
+  int x=single?18:c?505:18,y0=single?133:84;
   Round(g,Hex("C8DBF1"),x,y0+2,469,362,17);
   Round(g,Color.White,x,y0,469,362,17);
   Logo(g,x+22,y0+21,c,53);
@@ -103,17 +96,17 @@ partial class Monitor5 {
    else g.DrawArc(arc,px,py,141,141,-90f,3.6f*five);
   }
   Txt(g,Pct(five),px,py+30,141,57,36,ink,true,StringAlignment.Center);
-  Txt(g,"preostalo",px,py+81,141,28,16,sub,false,StringAlignment.Center);
-  Txt(g,"5 sati  ·  do obnove",x+210,y0+122,242,31,17,sub,true);
+  Txt(g,L("preostalo"),px,py+81,141,28,16,sub,false,StringAlignment.Center);
+  Txt(g,L("5 sati  ·  do obnove"),x+210,y0+122,242,31,17,sub,true);
   Txt(g,LeftTime(until-t),x+207,y0+149,249,63,43,ink,true);
-  Txt(g,c && idle && seen>0?"Čeka prvu poruku":When(until,t),x+211,y0+209,238,32,18,sub);
+  Txt(g,c && idle && seen>0?L("Čeka prvu poruku"):When(until,t),x+211,y0+209,238,32,18,sub);
   Round(g,track,x+22,y0+279,425,1,1);
-  Txt(g,"7 dana",x+20,y0+289,81,36,17,ink,true);
+  Txt(g,L("7 dana"),x+20,y0+289,81,36,17,ink,true);
   Round(g,track,x+100,y0+302,206,11,6);
   if(seven>0)Round(g,accent,x+100,y0+302,206f*seven/100,11,6);
-  Txt(g,seven<0?"—":Pct(seven)+" preostalo",x+310,y0+289,139,36,16,ink,false,StringAlignment.Far);
-  string note=c?(seen==0?(pref.Scan?"Otvori Claude Desktop → Settings → Usage":"Ručni unos • tri tačke → Unesi tekst"):source+"  ·  promena u "+TimeOnly(seen)):
-    (!String.IsNullOrEmpty(s.error)?s.error:"Provera u "+TimeOnly(stamp)+"   ·   Pretplata "+(s.allowed==null?"—":s.allowed.Value?"dostupna":"ograničena"));
+  Txt(g,seven<0?"—":Pct(seven)+L(" preostalo"),x+310,y0+289,139,36,16,ink,false,StringAlignment.Far);
+  string note=c?(seen==0?(pref.Scan?L("Otvori Claude Desktop → Settings → Usage"):L("Ručni unos • tri tačke → Unesi tekst")):L(source)+L("  ·  promena u ")+TimeOnly(seen)):
+    (!String.IsNullOrEmpty(s.error)?L(s.error):L("Provera u ")+TimeOnly(stamp)+L("   ·   Pretplata ")+(s.allowed==null?"—":s.allowed.Value?L("dostupna"):L("ograničena")));
   Txt(g,note,x+20,y0+322,427,29,14,sub);
  }
  protected override void OnPaint(PaintEventArgs e){
@@ -126,9 +119,10 @@ partial class Monitor5 {
    Round(g,blue,20,21,39,39,10);
    for(int i=0;i<3;i++)Round(g,Color.White,29+8*i,40-i*5,5,11+i*5,2);
    Txt(g,"AI Quota Monitor",68,12,239,55,23,ink,true);
-   Txt(g,s.paused?"Praćenje je pauzirano":"Samo praćenje  ·  bez slanja poruka modelima",20,456,437,32,14,sub);
-   Txt(g,!pref.Claude?"":scanning?"Proveravam otvoreni Usage…":info,467,456,503,32,14,sub,false,StringAlignment.Far);
-  }else Round(g,track,14,55,387,1,1);
+   if(!single)Txt(g,s.paused?L("Praćenje je pauzirano"):L("Samo praćenje  ·  bez slanja poruka modelima"),20,456,437,32,14,sub);
+   if(single)Txt(g,pref.Claude?(scanning?L("Proveravam otvoreni Usage…"):L(info)):L("Samo praćenje  ·  bez slanja poruka modelima"),16,500,475,32,14,sub);
+   else Txt(g,!pref.Claude?"":scanning?"Proveravam otvoreni Usage…":L(info),467,456,503,32,14,sub,false,StringAlignment.Far);
+  }else if(!single)Round(g,track,14,55,387,1,1);
   long t=Now();DrawCard(g,false,t);DrawCard(g,true,t);
  }
  Button Tool(string label,int x,int y,int w,EventHandler click){
@@ -141,10 +135,16 @@ partial class Monitor5 {
   small=mini;
   foreach(Button b in regular)b.Visible=!small;
   pin.Visible=small;
-  compact.SetBounds(small?412:849,small?60:22,small?93:123,38);
-  compact.Text=small?"Proširi":"Mini prikaz";
+  pause.SetBounds(single?18:303,single?77:22,99,38);
+  mute.SetBounds(single?125:411,single?77:22,166,38);
+  history.SetBounds(single?299:586,single?77:22,96,38);
+  settings.SetBounds(single?339:691,22,149,38);
+  left.Top=right.Top=single?154:105;right.Left=single?415:902;
+  compact.SetBounds(small?(single?498:412):single?402:849,small?(single?9:60):single?77:22,small?88:single?85:123,38);
+  pin.SetBounds(408,9,86,38);
+  compact.Text=small?L("Proširi"):single?"Mini":L("Mini prikaz");
   TopMost=small && pinned;
-  ClientSize=small?new Size(516,110):new Size(992,498);
+  ClientSize=small?(single?new Size(596,56):new Size(516,110)):(single?new Size(505,541):new Size(992,498));
   BackColor=small?Color.White:baseBg;
   Rectangle bounds=Screen.FromControl(this).WorkingArea;
   Left=Math.Max(bounds.Left,Math.Min(Left,bounds.Right-Width));Top=Math.Max(bounds.Top,Math.Min(Top,bounds.Bottom-Height));
@@ -153,20 +153,24 @@ partial class Monitor5 {
  bool pinned=true;
  void Render(){
   left.Visible=!small && pref.Codex;right.Visible=!small && pref.Claude;
-  pause.Text=s.paused?"Nastavi":"Pauziraj";
-  mute.Text=s.muted?"Obaveštenja · NE":"Obaveštenja · DA";
-  pin.Text=pinned?"Otkači":"Zakači";
+  pause.Text=s.paused?L("Nastavi"):L("Pauziraj");
+  mute.Text=s.muted?L("Obaveštenja · NE"):L("Obaveštenja · DA");
+  pin.Text=pinned?L("Otkači"):L("Zakači");
   Invalidate();
  }
  void History(){
   using(Form dialog=new Form()){
-   dialog.Text="Istorija promena kvota";dialog.ClientSize=new Size(620,370);dialog.StartPosition=FormStartPosition.CenterParent;
+   dialog.Text=L("Istorija promena kvota");dialog.ClientSize=new Size(620,370);dialog.StartPosition=FormStartPosition.CenterParent;
    ListView list=new ListView();list.Dock=DockStyle.Fill;list.View=View.Details;list.FullRowSelect=true;list.GridLines=false;
    list.Font=new Font("Segoe UI",10);
-   foreach(string title in new[]{"Vreme promene","Servis","5 h preostalo","7 d preostalo"})list.Columns.Add(title,title=="Vreme promene"?188:135);
+   foreach(string title in new[]{L("Vreme promene"),L("Servis"),L("5 h preostalo"),L("7 d preostalo")})list.Columns.Add(title,title==L("Vreme promene")?188:135);
    if(File.Exists("history.tsv")){
     string[] rows=File.ReadAllLines("history.tsv");
     for(int i=rows.Length-1;i>=0;i--){string[] cols=rows[i].Split('\t');if(cols.Length==4)list.Items.Add(new ListViewItem(cols));}
+   }
+   if(list.Items.Count==0){
+    Label empty=new Label{Text=pref.History?L("Još nema promena kvota."):L("Istorija je isključena. Uključi je u Podešavanjima."),Dock=DockStyle.Bottom,Height=54,TextAlign=ContentAlignment.MiddleCenter,BackColor=baseBg,ForeColor=ink};
+    dialog.Controls.Add(empty);
    }
    dialog.Controls.Add(list);dialog.ShowDialog(this);
   }
@@ -189,30 +193,30 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-alpha.1";Icon=new Icon(Path.Combine(root,"clock.ico"));
+  Text="AI Quota Monitor 1.0.0-alpha.2";Icon=new Icon(Path.Combine(root,"clock.ico"));
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
   mute=Tool("",411,22,166,delegate{s.muted=!s.muted;Save();Render();});
-  history=Tool("Istorija",586,22,96,delegate{History();});
-  settings=Tool("Podešavanja",691,22,149,delegate{
+  history=Tool(L("Istorija"),586,22,96,delegate{History();});
+  settings=Tool(L("Podešavanja"),691,22,149,delegate{
    var menu=new ContextMenuStrip();
-   menu.Items.Add("Otvori dnevnik",null,delegate{Process.Start("notepad.exe","\""+log+"\"");});
-   menu.Items.Add("Osveži aktivne servise",null,delegate{due=scanDue=nextCheck=0;Poll();});
-   menu.Items.Add("Mini prikaz uvek na vrhu",null,delegate{pinned=!pinned;Render();});
+   menu.Items.Add(L("Otvori dnevnik"),null,delegate{Process.Start("notepad.exe","\""+log+"\"");});
+   menu.Items.Add(L("Osveži aktivne servise"),null,delegate{due=scanDue=nextCheck=0;Poll();});
+   menu.Items.Add(L("Mini prikaz uvek na vrhu"),null,delegate{pinned=!pinned;Render();});
    ((ToolStripMenuItem)menu.Items[2]).Checked=pinned;
-   menu.Items.Insert(0,new ToolStripMenuItem("Izbor servisa i istorija",null,delegate{if(Configure()){Render();Poll();}}));
-   menu.Items.Add("Izađi",null,delegate{quit=true;Close();});
+   menu.Items.Insert(0,new ToolStripMenuItem(L("Jezik i servisi"),null,delegate{if(Configure()){ApplyLanguage();Poll();}}));
+   menu.Items.Add(L("Izađi"),null,delegate{quit=true;Close();});
    menu.Closed+=delegate{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));};menu.Show(settings,0,settings.Height);
   });
-  compact=Tool("Mini prikaz",849,22,123,delegate{SwitchMode(!small);});
-  pin=Tool("Otkači",412,9,93,delegate{pinned=!pinned;TopMost=pinned;Render();});
+  compact=Tool(L("Mini prikaz"),849,22,123,delegate{SwitchMode(!small);});
+  pin=Tool(L("Otkači"),412,9,93,delegate{pinned=!pinned;TopMost=pinned;Render();});
   left=Tool("↗",415,105,48,delegate{Process.Start("https://chatgpt.com/codex/settings/usage");});
-  tips.SetToolTip(left,"Otvori ChatGPT Usage");left.AccessibleName="Otvori ChatGPT Usage";
-  actions.Items.Add("Očitaj sada",null,delegate{if(pref.Scan)ScanUsage(true);else MessageBox.Show("Uključi očitavanje Desktopa u Podešavanjima.");});
-  actions.Items.Add("Unesi tekst",null,delegate{PasteUsage();});
-  actions.Items.Add("Otvori Usage na vebu",null,delegate{Process.Start("https://claude.ai/settings/usage");});
+  tips.SetToolTip(left,L("Otvori ChatGPT Usage"));left.AccessibleName=L("Otvori ChatGPT Usage");
+  actions.Items.Add(L("Očitaj sada"),null,delegate{if(pref.Scan)ScanUsage(true);else MessageBox.Show(L("Uključi očitavanje Desktopa u Podešavanjima."));});
+  actions.Items.Add(L("Unesi tekst"),null,delegate{PasteUsage();});
+  actions.Items.Add(L("Otvori Usage na vebu"),null,delegate{Process.Start("https://claude.ai/settings/usage");});
   right=Tool("•••",902,105,48,delegate{actions.Show(right,0,right.Height);});
-  tips.SetToolTip(right,"Claude • očitavanje i ručni unos");right.AccessibleName="Claude opcije";
+  tips.SetToolTip(right,L("Claude • očitavanje i ručni unos"));right.AccessibleName=L("Claude opcije");
   regular=new[]{pause,mute,history,settings,left,right};
   DoubleClick+=delegate{SwitchMode(!small);};SwitchMode(false);
  }
