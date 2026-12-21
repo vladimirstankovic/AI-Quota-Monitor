@@ -26,3 +26,5 @@ Verify the portable archive contains no Data files. Compare current percentages 
 - Test sound on and off, Windows notification policy, quiet hours, and alerts after manual clock changes.
 - Verify stale Claude readings and expired five-hour windows cannot generate fresh quota claims.
 - Check retained files and remove the test profile after testing.
+
+Beta 2: On Windows 10/11 test 100–200% scaling, move all dialogs and both layouts across monitors in both languages. Check clipping, taskbar, resume, repeated identical reads, unavailable Desktop, disabled Code input, and one alert across a restart.

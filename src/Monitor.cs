@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using D=System.Collections.Generic.Dictionary<string,object>;
 
 [assembly:System.Reflection.AssemblyProduct("AI Quota Monitor")]
-[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0-beta.1")]
-[assembly:System.Reflection.AssemblyFileVersion("1.0.0.1")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0-beta.2")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.0.2")]
 public class Snapshot {
  public int h=-1,week=-1;
  public Dictionary<string,long> events=new Dictionary<string,long>();
@@ -21,7 +21,7 @@ public class Snapshot {
  public bool paused,muted;
  public string error="";
 }
-partial class Monitor5 : Form {
+partial class Monitor5 : AdaptiveForm {
  static string root=AppDomain.CurrentDomain.BaseDirectory;
  static string state=Path.Combine(root,"state.json");
  static string log=Path.Combine(root,"activity.log");
@@ -75,7 +75,7 @@ partial class Monitor5 : Form {
    p.BeginErrorReadLine();
    using(var timer=new System.Threading.Timer(delegate(object o){try{p.Kill();}catch{}},null,35000,-1)){
     try{
-     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-beta.1"}});
+     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-beta.2"}});
      p.StandardInput.WriteLine("{\"method\":\"initialized\",\"params\":{}}");
      D account=Val(Call(p,2,"account/read",new{refreshToken=false}),"account") as D;
      if(!object.Equals(Val(account,"type"),"chatgpt"))throw new UnauthorizedAccessException();
@@ -114,35 +114,26 @@ partial class Monitor5 : Form {
  string info="Claude • meni sa tri tačke za unos",source="—";
  async void ScanUsage(bool manual){
   if(scanning || s.paused || !pref.Claude || !pref.Scan)return;
-  scanning=true;scanDue=Now()+60;
+  scanning=true;attempted=Now();scanDue=attempted+60;
   try{
    string msg="";
    D d=await Task.Run(()=>Usage.Scan(out msg));
-   if(s.paused)return;
-   info=msg;
+   if(s.paused || IsDisposed || attempted!=scanDue-60)return;
+   readFailed=d.Count==0;info=msg;
    if(d.Count>0)StoreUsage(d,"Claude Desktop");
    if(manual || d.Count>0)Log(msg);
-  }catch(Exception ex){info="Desktop nedostupan • koristi Unesi tekst";Log("Desktop "+ex.GetType().Name);}
+  }catch(Exception ex){readFailed=true;info="Desktop nedostupan • koristi Unesi tekst";Log("Desktop "+ex.GetType().Name);}
   finally{scanning=false;nextCheck=0;}
- }
- void StoreUsage(D d,string from){
-  d["source"]=from;
-  string path="usage.json";
-  string json=new JavaScriptSerializer().Serialize(d);
-  if(File.Exists(path) && File.ReadAllText(path)==json)return;
-  File.WriteAllText(path+".tmp",json);
-  if(File.Exists(path))File.Replace(path+".tmp",path,null);else File.Move(path+".tmp",path);
-  nextCheck=0;
  }
  void PasteUsage(){
   if(s.paused){MessageBox.Show(L("Prvo nastavi praćenje."));return;}
-  using(Form f=new Form()){
+  using(Form f=new AdaptiveForm()){
    f.Text=L("Nalepi deo Usage od Current session do procenta za This week");
    f.ClientSize=new Size(565,235);f.StartPosition=FormStartPosition.CenterParent;
    TextBox box=new TextBox();box.Multiline=true;box.ScrollBars=ScrollBars.Vertical;box.SetBounds(12,12,540,160);f.Controls.Add(box);
    Button ok=new Button();ok.Text=L("Učitaj");ok.SetBounds(420,182,132,38);f.Controls.Add(ok);
    ok.Click+=delegate{
-    D d=Usage.Parse(box.Text,DateTime.Now);
+    attempted=Now();D d=Usage.Parse(box.Text,DateTime.Now);
     if(d.Count==0){MessageBox.Show(L("Nedostaju oznake, procenti ili vreme obnove."));return;}
     try{StoreUsage(d,"Ručni unos");f.Close();}catch{MessageBox.Show(L("Upis nije uspeo."));}
    };
@@ -153,31 +144,35 @@ partial class Monitor5 : Form {
   long t=Now();
   if(!s.paused && (t>=nextCheck || t<nextCheck-4)){
    nextCheck=t+3;
-   if(pref.Scan && (t>=scanDue || scanDue-t>65))ScanUsage(false);
+   if(!FromCode(t) && pref.Scan && (t>=scanDue || scanDue-t>65))ScanUsage(false);
    try{
     string file="usage.json";
     if(File.Exists(file)){
      D d=new JavaScriptSerializer().Deserialize<D>(File.ReadAllText(file));
      long modified=(long)(File.GetLastWriteTimeUtc(file)-new DateTime(1970,1,1)).TotalSeconds;
+     if(d.ContainsKey("read"))modified=Num(d["read"]);
+     changed=Seconds(d,"change");if(changed<=0)changed=modified;
+     confirmed=0;if(attempted==0)attempted=modified;
      int f=d.ContainsKey("five")?(int)Num(d["five"]):-1;
      int wv=d.ContainsKey("week")?(int)Num(d["week"]):-1;
      long e=f<0?0:Num(d["fiveEnd"]),ew=wv<0?0:Num(d["weekEnd"]);
-     if(f>100 || wv>100 || modified>t+5 || e>t+18300 || ew>t+605100)throw new InvalidDataException();
+     if(modified<=0 || e<0 || ew<0 || f< -1 || wv< -1 || f>100 || wv>100 || modified>t+5 || e>t+18300 || ew>t+605100)throw new InvalidDataException();
      source=Convert.ToString(Val(d,"source"));
      idle=object.Equals(Val(d,"idle"),true) && t-modified<120;
      cf=f;week=wv;end=e;we=ew;seen=modified;
      if(t-modified<=120)Record(true,e>t?f:idle?100:-1,ew>t?wv:-1,modified);
-    }else{seen=end=we=0;}
-   }catch{seen=end=we=0;info="Nečitljivi podaci • proveri dnevnik";}
+    }else{seen=end=we=0;idle=false;}
+   }catch{seen=end=we=0;idle=false;readFailed=true;info="Nečitljivi podaci • proveri dnevnik";}
    CheckLimits(true);
   }
  }
  async void Poll(){
   long t=Now();
   if(editing)return;
+  bool wake=last>0 && (t-last>8 || t<last);last=t;
+  if(wake){nextCheck=scanDue=0;readFailed=true;}
   if(pref.Claude)Claude();if(Visible)Render();
   if(!pref.Codex)return;
-  bool wake=last>0 && (t-last>8 || t<last);last=t;
   if(busy || s.paused || (!wake && t<due))return;
   busy=true;due=t+60;
   try{
@@ -197,10 +192,12 @@ partial class Monitor5 : Form {
  Monitor5(bool hidden,bool testOnly=false){
   try{if(File.Exists(state))s=new JavaScriptSerializer().Deserialize<Snapshot>(File.ReadAllText(state))??new Snapshot();}catch{s.paused=true;}
   try{if(!testOnly && File.Exists(optionsFile))opt=new JavaScriptSerializer().Deserialize<Options>(File.ReadAllText(optionsFile))??new Options();}catch{Log("Options read failed");}
-  pinned=opt.Pin;
+  fixedPreview=testOnly;pinned=opt.Pin;
   if(s.events==null)s.events=new Dictionary<string,long>();
   if(!s.events.ContainsKey("Asoon"))s.events["Asoon"]=s.notified;
   if(!s.events.ContainsKey("Csoon"))s.events["Csoon"]=s.claudeNotified;
+  try{s.events=LoadJournal(journal,s.events);}
+  catch{Log("Notification state corrupt; paused");s.paused=true;s.muted=true;}
   Design();
   if(testOnly)return;
   tray.Icon=Icon;tray.Text=Text;tray.Visible=true;tray.DoubleClick+=delegate{OpenPanel();};
@@ -272,6 +269,7 @@ partial class Monitor5 : Form {
   try{Directory.CreateDirectory(data);Directory.SetCurrentDirectory(data);}catch{MessageBox.Show(L("Nema dozvole za lokalni upis."));return 2;}
   state=Path.Combine(data,"state.json");log=Path.Combine(data,"activity.log");
   string mode=args.Length>0?args[0]:"";
+  if(mode=="--claude-status")return StatusInput();
   if(mode=="--test"){try{Test();return 0;}catch(Exception e){File.WriteAllText(Path.Combine(root,"test-error.txt"),"Test: "+testStage+Environment.NewLine+e.GetType().Name+" "+e.Message+Environment.NewLine+e.StackTrace);return 1;}}
   bool fresh;
   using(var mutex=new System.Threading.Mutex(true,@"Local\AIQuotaMonitorAlpha1",out fresh)){

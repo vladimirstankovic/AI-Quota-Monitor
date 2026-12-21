@@ -44,7 +44,7 @@ The ring shows the percentage **remaining** in the five-hour window. The bar sho
 ![Compact Windows view](docs/mini.png)
 
 - Select **Mini view** to pin the timer above other applications. Drag the header to move it.
-- Use **Notifications** to set advance reminders and low-balance thresholds. Test delivery before relying on alerts. They require recent readings and valid reset times. Unchanged Claude data becomes stale after two minutes.
+- Use **Notifications** to set advance reminders and low-balance thresholds. Test delivery before relying on alerts. They require recent readings and valid reset times. In the [Beta 2 development build](docs/BETA-2.md), Claude readings expire after two minutes without a successful read. An unchanged Desktop screen can still be stale upstream.
 - Enable local history to see recorded changes. The seven-day chart uses each day's last recorded five-hour balance. Gaps mean no stored reading.
 - Click the version label to open **About**. The system theme follows the main window background only. Dark mode is not included.
 

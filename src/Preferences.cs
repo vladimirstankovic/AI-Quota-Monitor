@@ -6,7 +6,7 @@ using System.Web.Script.Serialization;
 
 public sealed class Preferences {
  public string Language=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="sr"?"sr":"en";
- public bool Codex,Claude,Scan,History;
+ public bool Codex,Claude,Scan,Code,History;
  public string Cli="";
  public static string FindCli(){
   string[] paths={@"%LOCALAPPDATA%\Programs\OpenAI\Codex\bin\codex.exe",
@@ -41,7 +41,7 @@ partial class Monitor5 {
   }
   editing=true;
   try{
-   using(Form f=new Form()){
+   using(Form f=new AdaptiveForm()){
     using(ToolTip hint=new ToolTip())
     using(Font normal=new Font("Segoe UI",14,GraphicsUnit.Pixel))
     using(Font strong=new Font("Segoe UI",17,FontStyle.Bold,GraphicsUnit.Pixel))
@@ -100,7 +100,7 @@ partial class Monitor5 {
      bool sr=locale=="sr";
      bool found=preview || Preferences.Valid(cli);
      f.Text="AI Quota Monitor";
-     ver.Text=T("Verzija","Version")+" 1.0.0 · Beta 1";
+     ver.Text=T("Verzija","Version")+" 1.0.0 · Beta 2";
      title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):L("Jezik i servisi");
      intro.Text=sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
      caption.Text=sr?"Jezik":"Language";
@@ -168,7 +168,7 @@ partial class Monitor5 {
      if(a.Checked && (!pref.Codex || !String.Equals(pref.Cli,cli,StringComparison.OrdinalIgnoreCase)) &&
         MessageBox.Show(f,T("Pokretati ovaj program za proveru kvote? Potvrdi samo ako je ovo zvanični Codex CLI.","Run this program for quota checks? Confirm only if this is the official Codex CLI.")+Environment.NewLine+cli,
         "Codex CLI",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
-     Preferences next=new Preferences{Language=locale,Codex=a.Checked,Claude=b.Checked,Scan=b.Checked && scan.Checked,History=hist.Checked,Cli=a.Checked?cli:""};
+     Preferences next=new Preferences{Code=pref.Code,Language=locale,Codex=a.Checked,Claude=b.Checked,Scan=b.Checked && scan.Checked,History=hist.Checked,Cli=a.Checked?cli:""};
      try{
       File.WriteAllText(config+".tmp",new JavaScriptSerializer().Serialize(next));
       if(File.Exists(config))File.Replace(config+".tmp",config,null);else File.Move(config+".tmp",config);

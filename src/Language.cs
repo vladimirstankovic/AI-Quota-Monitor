@@ -105,6 +105,7 @@ partial class Monitor5 {
   actions.Items[2].Text=L("Otvori Usage na vebu");
   tips.SetToolTip(left,L("Otvori ChatGPT Usage"));left.AccessibleName=L("Otvori ChatGPT Usage");
   tips.SetToolTip(right,L("Claude • očitavanje i ručni unos"));right.AccessibleName=L("Claude opcije");
+  actions.Items[4].Text=T("Detalji očitavanja","Reading details");
   if(tray.ContextMenu!=null){
    tray.ContextMenu.MenuItems[0].Text=L("Otvori");
    tray.ContextMenu.MenuItems[1].Text=L("Izađi");

@@ -1,3 +1,7 @@
+## 1.0.0-beta.2 (development)
+
+Separate Claude reading timestamps, optional Claude Code status input, durable notification markers and per-monitor scaling.
+
 # 1.0.0-beta.1 — release candidate for testing
 
 - Validate local CLI paths and confirm a new Codex executable before use.

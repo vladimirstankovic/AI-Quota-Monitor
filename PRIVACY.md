@@ -17,3 +17,5 @@ The installed profile uses %LOCALAPPDATA%\AIQuotaMonitorPreview\Data. The portab
 - activity.log and its rotated copy contain timestamps and short operational messages. Windows may keep delivered notifications separately.
 
 Even with history off, recent readings and alert state persist so the monitor can avoid duplicate reminders. No user data belongs in release packages. Portable users should choose a private local folder and avoid shared or synced folders. The app does not verify Codex publisher identity or guarantee that a local path is free of redirects.
+
+Beta 2 keeps deduplication timestamps in notification-state.json. Optional --claude-status parses status line input locally and writes only quota percentages, reset times and the reading timestamp to claude-code-limits.json. Disable the external hook to stop writing even when the viewer is paused or closed.

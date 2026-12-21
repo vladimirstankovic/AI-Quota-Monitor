@@ -40,6 +40,17 @@ partial class Monitor5 {
       if(pref.Codex)shown.AddRange(new[]{left,refresh});
      }
      shown.Add(compact);
+     foreach(int dpi in new[]{96,120,144,168,192}){
+      foreach(Size screen in new[]{new Size(1366,728),new Size(2560,1400)}){
+       testArea=new Rectangle(Point.Empty,screen);Adjust(dpi);
+       if(ClientSize.Width>screen.Width || ClientSize.Height>screen.Height)throw new Exception("Work area");
+       foreach(Button item in shown){
+        if(!ClientRectangle.Contains(item.Bounds))throw new Exception("Scaled bounds "+item.Text);
+        foreach(Button other in shown)if(other!=item && item.Bounds.IntersectsWith(other.Bounds))throw new Exception("Scaled overlap "+item.Text);
+       }
+      }
+     }
+     testArea=null;Adjust(96);
      using(Bitmap b=new Bitmap(ClientSize.Width,ClientSize.Height)){
       using(Graphics g=Graphics.FromImage(b)){
        g.Clear(BackColor);

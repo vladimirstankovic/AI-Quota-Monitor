@@ -1,10 +1,10 @@
 [Setup]
 AppId=AIQuotaMonitorPreview
 AppName=AI Quota Monitor Preview
-AppVersion=1.0.0-beta.1
+AppVersion=1.0.0-beta.2
 AppPublisher=Vladimir Stanković
 AppPublisherURL=https://github.com/vladimirstankovic/AI-Quota-Monitor
-VersionInfoVersion=1.0.0.1
+VersionInfoVersion=1.0.0.2
 DefaultDirName={localappdata}\Programs\AIQuotaMonitorPreview
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
@@ -12,7 +12,7 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\AIQuotaMonitor.exe
 SetupIconFile=..\src\clock.ico
 OutputDir=..\dist
-OutputBaseFilename=AI-Quota-Monitor-1.0.0-beta.1-setup-x64
+OutputBaseFilename=AI-Quota-Monitor-1.0.0-beta.2-setup-x64
 Compression=lzma2
 SolidCompression=yes
 AppMutex=Local\AIQuotaMonitorAlpha1

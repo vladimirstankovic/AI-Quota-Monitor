@@ -43,12 +43,6 @@ partial class Monitor5 {
    once("week",weekly,o.Weekly && w<=o.Week,T("Nedeljna kvota","Weekly quota")+" · "+w+T("% preostalo.","% left."));
   return result;
  }
- void CheckLimits(bool c){
-  if(s.events==null)s.events=new Dictionary<string,long>();
-  var list=Evaluate(opt,s.events,c,c?cf:s.h,c?week:s.week,c?end:s.reset,c?we:s.weekReset,c?seen:s.checkedAt,Now(),s.paused||s.muted||(!c && !String.IsNullOrEmpty(s.error)));
-  if(list.Count==0)return;
-  Save();if(!s.paused)Notify(c?"Claude":"ChatGPT / Codex",String.Join("  ",list));
- }
  [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential,CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
  struct Balloon {
   public int size;public IntPtr window;public int id,flags,callback;public IntPtr icon;
@@ -84,7 +78,7 @@ partial class Monitor5 {
   dynamic shortcut=shell.CreateShortcut(startup);
   shortcut.TargetPath=Application.ExecutablePath;shortcut.Arguments="--login";shortcut.WorkingDirectory=root;shortcut.Save();
  }
- class Page:Form{
+ class Page:AdaptiveForm{
   public void Preview(){
    FormBorderStyle=FormBorderStyle.None;
    using(Bitmap img=new Bitmap(Width,Height)){
@@ -177,7 +171,7 @@ partial class Monitor5 {
    p.Icon=Icon;
    p.Paint+=delegate(object sender,PaintEventArgs e){Brand(e.Graphics,24,22,66);};
    p.Put(new Label{Text="AI Quota Monitor",Font=new Font("Segoe UI",19,FontStyle.Bold)},102,17,465,42);
-   p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Beta 1  ·  "+T("Besplatna aplikacija","Free application" )},104,63,465,32);
+   p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Beta 2  ·  "+T("Besplatna aplikacija","Free application" )},104,63,465,32);
    p.Put(new Label{Text=T("Pratite preostale kvote i vreme obnove limita za ChatGPT, Codex i Claude na jednom mestu.","Monitor remaining quotas and reset times for ChatGPT, Codex and Claude in one place.")},24,112,555,58);
    p.Section(T("Privatnost","Privacy"),175);
    p.Put(new Label{Text=T("Aplikacija ne šalje poruke AI modelima. Ako uključite istoriju, podaci se čuvaju na ovom računaru.","No prompts are sent to AI models. Optional usage history is stored locally on this computer.")},24,219,553,57);
@@ -203,10 +197,12 @@ partial class Monitor5 {
   public Toggle(){SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer,true);Cursor=Cursors.Hand;}
   protected override void OnPaint(PaintEventArgs e){
    var g=e.Graphics;g.Clear(BackColor);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-   int x=Width-48,y=Height/2-11;
+   float factor=Height/35f;int x=Width-(int)(48*factor),y=Height/2-(int)(11*factor);
    TextRenderer.DrawText(g,Text,Font,new Rectangle(0,0,x-4,Height),Enabled?ink:sub,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
+   g.ScaleTransform(factor,factor);x=(int)(x/factor);y=(int)(y/factor);
    Round(g,Checked && Enabled?blue:Hex("A9B6C4"),x,y,44,22,11);
    g.FillEllipse(Brushes.White,x+(Checked?25:3),y+3,16,16);
+   g.ResetTransform();
    if(Focused && ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle);
   }
  }

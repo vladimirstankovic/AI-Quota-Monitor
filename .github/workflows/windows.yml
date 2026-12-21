@@ -35,7 +35,7 @@ jobs:
           path: build/previews/*.png
           if-no-files-found: error
   release:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -52,10 +52,10 @@ jobs:
       - name: Create beta pre-release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v1.0.0-beta.1
+          TAG: v1.0.0-beta.2
         run: |
           set -euo pipefail
-          sed -E 's#\]\(\.\./README\.md#](https://github.com/${{ github.repository }}/blob/main/README.md#; s#\]\(\.\./SECURITY\.md#](https://github.com/${{ github.repository }}/blob/main/SECURITY.md#' docs/BETA-1.md > notes.md
+          sed -E 's#\]\(\.\./README\.md#](https://github.com/${{ github.repository }}/blob/main/README.md#; s#\]\(\.\./SECURITY\.md#](https://github.com/${{ github.repository }}/blob/main/SECURITY.md#' docs/BETA-2.md > notes.md
           ls -l dist
           gh release create "$TAG" dist/* \
             --repo "${{ github.repository }}" \

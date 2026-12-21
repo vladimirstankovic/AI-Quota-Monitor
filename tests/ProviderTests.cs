@@ -3,7 +3,31 @@ using System.IO;
 using System.Collections.Generic;
 using D=System.Collections.Generic.Dictionary<string,object>;
 partial class Monitor5 {
+ static void StabilityTests(){
+  testStage="Claude snapshots and persistent alerts";
+  long t=Now();
+  D d=QuotaOnly(new D{{"private","discard"},{"rate_limits",new D{
+    {"five_hour",new D{{"used_percentage",20},{"resets_at",t+3600}}},
+    {"seven_day",new D{{"used_percentage",101},{"resets_at",t+30000}}}}}},t);
+  if(d.Count!=2 || Num(d["five"])!=80)throw new Exception("Quota filter");
+  File.Delete(journal);File.Delete("usage.json");
+  try{
+   using(Monitor5 f=new Monitor5(false,true)){
+    f.StoreUsage(d,"Claude Desktop",t-300);f.Claude();
+    if(f.seen!=t-300 || File.Exists(journal))throw new Exception("Stale");
+    f.StoreUsage(new D{{"five",80},{"fiveEnd",t+3600}},"Claude Desktop",t-1);f.Claude();
+    if(f.seen!=t-1 || f.changed!=t-300 || f.confirmed!=0)throw new Exception("Unchanged reading");
+   }
+   var saved=LoadJournal(journal,new Dictionary<string,long>());
+   if(saved["Cseen"]!=t+3600 || Evaluate(new Options{Reset=true},saved,true,100,90,t+21601,0,t+3601,t+3601,false).Count!=1)throw new Exception("Restart");
+   File.WriteAllText(journal,"{}");
+   using(Monitor5 f=new Monitor5(false,true)){
+    if(!f.s.paused || !f.s.muted)throw new Exception("Corrupt state");
+   }
+  }finally{File.Delete(journal);File.Delete("usage.json");}
+ }
  static void ProviderTests(){
+  StabilityTests();
   testStage="Provider isolation";
   Preferences p=new Preferences();
   if(p.Codex || p.Claude || p.Scan || p.History || Preferences.Valid(""))throw new Exception("Defaults");
