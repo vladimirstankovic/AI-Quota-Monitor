@@ -10,6 +10,10 @@ Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.3-wpf.2
 [Download](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.3-wpf.2) · [Windows builds](https://github.com/vladimirstankovic/AI-Quota-Monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-3-WPF-2.md) · [FAQ](docs/FAQ.md)
 </div>
 
+![AI Quota Monitor on Windows showing ChatGPT and Codex, Claude and Gemini quota states and reset timers](docs/dashboard-wpf.png)
+
+*Beta 3 · Sample readings. A dash indicates unavailable or stale quota data.*
+
 ## Try the beta
 
 This is a testing build. The installer and executable are **unsigned**. Windows may show an unknown publisher warning. See the [code signing policy](CODE_SIGNING.md). The SignPath Foundation did not accept the free code signing application yet because the project is new, so releases stay unsigned for now. Check the source and file hashes before running anything. Keep Windows security protections enabled.
