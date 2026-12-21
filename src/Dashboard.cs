@@ -71,11 +71,12 @@ partial class Monitor5 {
    return btn;
   }
   Action Cmd(F.Button b){return delegate{app.commands[b](b,EventArgs.Empty);};}
-  void Image(int id,int x,int y,int size){
+  void Image(int id,int x,int y,int size){DrawLogo(canvas,app,id,x,y,size);}
+  internal static void DrawLogo(C.Canvas target,Monitor5 app,int id,int x,int y,int size){
    if(id==2){
     var star=new System.Windows.Shapes.Path{Data=M.Geometry.Parse("M24,0 C26,15 33,21 48,24 C33,27 27,33 24,48 C21,33 15,27 0,24 C15,21 21,15 24,0 Z"),Stretch=M.Stretch.Fill};
     star.Fill=new M.LinearGradientBrush(M.Colors.DeepSkyBlue,M.Colors.MediumPurple,45);
-    Put(star,x,y,size,size);return;
+    Ui.Put(target,star,x,y,size,size);return;
    }
    using(var bm=new Dg.Bitmap(96,96))
    using(var g=Dg.Graphics.FromImage(bm))
@@ -84,12 +85,12 @@ partial class Monitor5 {
     if(id<0)g.DrawIcon(app.Icon,new Dg.Rectangle(0,0,96,96));else Logo(g,0,0,id==1,96);
     bm.Save(ms,Dg.Imaging.ImageFormat.Png);ms.Position=0;
     var image=new I.BitmapImage();image.BeginInit();image.CacheOption=I.BitmapCacheOption.OnLoad;image.StreamSource=ms;image.EndInit();image.Freeze();
-    Put(new C.Image{Source=image},x,y,size,size);
+    Ui.Put(target,new C.Image{Source=image},x,y,size,size);
    }
   }
   internal Dashboard(Monitor5 a){
    app=a;
-   var ids=new List<int>();if(a.pref.Codex)ids.Add(0);if(a.pref.Claude)ids.Add(1);if(a.HasGem)ids.Add(2);
+   var ids=new List<int>();if(a.pref.Codex)ids.Add(0);if(a.pref.Claude)ids.Add(1);if(a.pref.Gemini||a.HasGem)ids.Add(2);
    int count=Math.Max(1,ids.Count),width=a.small?480:count==3?1104:count==2?912:640;
    Size=new Dg.Size(width,a.small?48+count*61:H);
    canvas.Width=width;canvas.Height=Size.Height;canvas.Background=M.Brushes.White;
@@ -144,7 +145,7 @@ partial class Monitor5 {
    int span=width-2*inset;
    C.TextBlock warning=null,status,amount,clock,week=null,when=null,note=null,detail=null;
    C.Border fill=null,weekly=null,pill=null;
-   C.Button read=null;
+   C.Button read=null,connect=null;
    if(mini){
     Box(12,y,456,1,Line);Image(id,15,y+15,31);
     Label(id==0?"ChatGPT":name,56,y+7,150,16,true,Ink,W.TextAlignment.Left);
@@ -172,8 +173,9 @@ partial class Monitor5 {
     Label(T("Nedeljna kvota","Weekly quota"),start,417,span/2,15,true,Ink,W.TextAlignment.Left);
     week=Label("",start+span/2,417,span/2,15,false,Ink,W.TextAlignment.Right);
     Box(start,445,span,7,Line,3.5);weekly=Box(start,445,0,7,Blue,3.5);
-    note=Label("",start,463,span-42,13,false,Muted,W.TextAlignment.Left);
+    note=Label("",start,463,span-(g?106:42),13,false,Muted,W.TextAlignment.Left);
     detail=Label("",start,481,span,12,false,Muted,W.TextAlignment.Left);
+    if(g)connect=Btn(T("Poveži","Connect"),"\uE71B",start+span-102,459,102,a.ConnectGem,Blue);
     read=Btn("","\uE72C",start+span-36,459,36,delegate{
      if(g){if(a.gw==null)a.GemMenu(a.settings);else{a.gemDue=0;a.Poll();}}
      else Cmd(c?a.readNow:a.refresh)();
@@ -190,6 +192,13 @@ partial class Monitor5 {
     if((weeklyEnd>0 && weeklyEnd<=t)||stamp<=0)remaining=-1;
     bool old=stamp<=0||stamp>t||(end>0 && end<=t)||(g?a.failedGem||r==null||!r.Recent(t):c?a.readFailed||t-stamp>120:t-stamp>105||!String.IsNullOrEmpty(a.s.error)||a.s.allowed==false);
     status.Text=paused?L("Pauzirano"):g&&a.waitingGem?T("Klikni Gemini Usage","Click Gemini Usage"):stamp==0?T("Nema podataka","No data available"):old?L("Poslednje poznato"):id==0?L("Ažurno"):T("Nedavno očitano","Recently read");
+    if(g&&a.gw==null&&!a.waitingGem&&!paused&&r==null)status.Text=T("Nije povezan","Not connected");
+    if(connect!=null){
+     bool off=a.gw==null&&r==null;
+     connect.Visibility=off?W.Visibility.Visible:W.Visibility.Collapsed;
+     connect.IsEnabled=!paused&&!a.waitingGem;
+     read.Visibility=off?W.Visibility.Collapsed:W.Visibility.Visible;
+    }
     status.Foreground=paused?quiet:old?Brush("#864500"):Brush("#006B4F");
     if(old){five=-1;remaining=-1;}
     string warn=Ui.Warning(five,a.opt.Five);
@@ -207,7 +216,7 @@ partial class Monitor5 {
     when.Text=c&&a.idle?L("Čeka prvu poruku"):end>t?When(end,t):T("Vreme nije dostupno","Reset time unavailable");
     read.IsEnabled=!paused;
     note.Text=stamp==0?(g?T("Proveri prozor i URL","Check window and URL"):c?T("Otvori Claude Usage","Open Claude Usage"):T("Čekam Codex","Waiting for Codex")):T("Očitano ","Read ")+TimeOnly(stamp);
-    detail.Text=g?"Experimental · "+(r==null?"Gemini Usage":T("Izvor ","Source ")+(r.Updated==0?"—":TimeOnly(r.Updated)))+(a.autoGem?" · 5 min":""):c?L(a.source):!String.IsNullOrEmpty(a.s.error)?L(a.s.error):a.s.allowed==false?L("Ograničeno"):"Codex CLI";
+    detail.Text=g?T("Eksperimentalno · ","Experimental · ")+(r==null?"Gemini Usage":T("Izvor ","Source ")+(r.Updated==0?"—":TimeOnly(r.Updated)))+(a.autoGem?" · 5 min":""):c?L(a.source):!String.IsNullOrEmpty(a.s.error)?L(a.s.error):a.s.allowed==false?L("Ograničeno"):"Codex CLI";
     if(g && a.gemNotice.Length>0)note.Text+=" · "+a.gemNotice;
     note.ToolTip=note.Text;detail.ToolTip=detail.Text;
    });

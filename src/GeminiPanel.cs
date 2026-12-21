@@ -15,19 +15,22 @@ partial class Monitor5 {
  void StopGem(){
   generation++;gw=null;autoGem=false;gem=null;waitingGem=false;gemNotice="";failedGem=false;SwitchMode(small);
  }
+ void ConnectGem(){
+   if(s.paused){MessageBox.Show(L("Prvo nastavi praćenje."));return;}
+   if(MessageBox.Show(this,T("Otvori samo gemini.google.com/usage u zasebnom prozoru na engleskom. Posle OK klikni na taj prozor u roku od 30 s. Monitor će lokalno čitati oznake pristupačnosti i adresu svakog minuta do prekida veze ili izlaska."+(pref.GeminiReload?" Tab će se osvežavati na 5 minuta.":""),"Open only gemini.google.com/usage in a dedicated window in English. After OK click that window within 30 seconds. The monitor reads its accessibility labels and address locally every minute until disconnect or exit."+(pref.GeminiReload?" The tab will reload every 5 minutes.":"")),"Gemini · Experimental",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+   StopGem();autoGem=pref.GeminiReload;refreshDue=Now()+300;waitingGem=true;gemDeadline=Now()+30;SwitchMode(small);
+ }
  void GemMenu(Control owner){
   var menu=new ContextMenuStrip();
   menu.Items.Add(T("Otvori Gemini Usage","Open Gemini Usage"),null,delegate{try{System.Diagnostics.Process.Start(GeminiWindow.Url);}catch{MessageBox.Show(GeminiWindow.Url);}});
-  menu.Items.Add(T("Poveži prozor…","Connect window…"),null,delegate{
-   if(s.paused){MessageBox.Show(L("Prvo nastavi praćenje."));return;}
-   if(MessageBox.Show(this,T("Otvori samo gemini.google.com/usage u zasebnom prozoru na engleskom. Posle OK klikni na taj prozor u roku od 30 s. Monitor će lokalno čitati oznake pristupačnosti i adresu svakog minuta do prekida veze ili izlaska.","Open only gemini.google.com/usage in a dedicated window in English. After OK click that window within 30 seconds. The monitor reads its accessibility labels and address locally every minute until disconnect or exit."),"Gemini · Experimental",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
-   StopGem();waitingGem=true;gemDeadline=Now()+30;SwitchMode(small);
-  });
+  menu.Items.Add(T("Poveži prozor…","Connect window…"),null,delegate{ConnectGem();});
   if(gw!=null){
    menu.Items.Add(T("Očitaj sada","Read now"),null,delegate{gemDue=0;});
    var item=new ToolStripMenuItem(T("Osvežavaj tab na 5 min","Reload tab every 5 min")){Checked=autoGem};
    item.Click+=delegate{
     if(!autoGem && MessageBox.Show(this,T("Koristi samo namenski prozor sa jednim tabom. Monitor će pokušati da pritisne dugme za osvežavanje u pozadini. Ne menjaj tab tokom provere.","Use a dedicated single-tab window. The monitor will try the browser reload button in the background. Do not switch tabs during checks."),"Gemini · Experimental",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+    pref.GeminiReload=!autoGem;
+    try{WriteJson(config,pref);}catch{pref.GeminiReload=autoGem;MessageBox.Show(L("Nije moguće sačuvati podešavanja."));return;}
     generation++;autoGem=!autoGem;refreshDue=Now()+300;gemDue=0;gemNotice="";
    };menu.Items.Add(item);
   }

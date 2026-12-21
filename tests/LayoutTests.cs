@@ -113,6 +113,13 @@ partial class Monitor5 {
    }
   }
   }
-  gem=null;pref.Codex=pref.Claude=true;pref.Language=previous;ApplyLanguage();
+  gem=null;
+  var baseline=pref;
+  foreach(string code in new[]{"sr","en"}){
+   pref=serializer.Deserialize<Preferences>(serializer.Serialize(new Preferences{Gemini=true,Language=code}));
+   if(!pref.Gemini||pref.Codex||pref.Claude||pref.GeminiReload)throw new Exception("Gemini-only restart");
+   ApplyLanguage();SwitchMode(false);new Dashboard(this).Preview(code+"-gemini-disconnected");
+  }
+  pref=baseline;pref.Codex=pref.Claude=true;pref.Language=previous;ApplyLanguage();
  }
 }

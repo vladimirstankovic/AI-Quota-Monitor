@@ -1,4 +1,4 @@
-Gemini Experimental: Podešavanja > Servisi > Gemini > Sačuvaj i podesi > Poveži prozor. Otvori https://gemini.google.com/usage na engleskom u zasebnom prozoru sa jednim tabom i klikni na njega posle OK. Ne minimizuj. Osvežavanje na 5 min uključi posebno u istom meniju. Veza traje do izlaska.
+Gemini Experimental: Izaberi Gemini pri prvom pokretanju ili u Podešavanja > Servisi, sačuvaj izbor i klikni na Poveži na Gemini kartici. Otvori https://gemini.google.com/usage na engleskom u zasebnom prozoru sa jednim tabom i klikni na njega posle OK. Ne minimizuj. Osvežavanje na 5 min uključi posebno u istom meniju. Veza traje do izlaska.
 
 AI Quota Monitor • 1.0.0-beta.3-wpf.2
 Probni program za Windows 10/11 x64. Pri prvom pokretanju odaberi Srpski (latinica) ili English. Jezik se menja i preko Podešavanja → Jezik i servisi (Settings → Language and providers).

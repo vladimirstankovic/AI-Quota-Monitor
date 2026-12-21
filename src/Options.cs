@@ -79,31 +79,3 @@ partial class Monitor5 {
   shortcut.TargetPath=Application.ExecutablePath;shortcut.Arguments="--login";shortcut.WorkingDirectory=root;shortcut.Save();
  }
 }
-partial class Monitor5 {
- class Toggle:CheckBox{
-  public Toggle(){SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer,true);Cursor=Cursors.Hand;}
-  protected override void OnPaint(PaintEventArgs e){
-   var g=e.Graphics;g.Clear(BackColor);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-   float factor=Height/35f;int x=Width-(int)(48*factor),y=Height/2-(int)(11*factor);
-   TextRenderer.DrawText(g,Text,Font,new Rectangle(0,0,x-4,Height),Enabled?ink:sub,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
-   g.ScaleTransform(factor,factor);x=(int)(x/factor);y=(int)(y/factor);
-   Round(g,Checked && Enabled?blue:Hex("A9B6C4"),x,y,44,22,11);
-   g.FillEllipse(Brushes.White,x+(Checked?25:3),y+3,16,16);
-   g.ResetTransform();
-   if(Focused && ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle);
-  }
- }
- static void PreviewControl(Control child,Bitmap part){
-  child.DrawToBitmap(part,new Rectangle(Point.Empty,child.Size));
-  ComboBox box=child as ComboBox;
-  if(box==null)return;
-  if(box.SelectedIndex<0 || String.IsNullOrEmpty(box.Text))throw new Exception("Missing selection");
-  using(Graphics g=Graphics.FromImage(part)){
-   Rectangle area=new Rectangle(3,3,part.Width-24,part.Height-6);
-   g.FillRectangle(Brushes.White,area);TextRenderer.DrawText(g,box.Text,box.Font,area,ink,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
-  }
- }
- void Brand(Graphics g,int x,int y,int size){
-  using(var logo=new Icon(Path.Combine(root,"clock.ico"),size,size))g.DrawIcon(logo,new Rectangle(x,y,size,size));
- }
-}
