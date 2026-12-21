@@ -82,6 +82,13 @@ partial class Monitor5 {
   Rectangle area=testArea??Screen.FromControl(this).WorkingArea;
   Size design=ClientSize;
   float factor=fixedPreview && testArea==null?1:Fit(design,area,renderDpi);
+  // Windows can cap a top-level window below the requested size.
+  Size requested=new Size(Px(design.Width,factor),Px(design.Height,factor));
+  ClientSize=requested;
+  if(ClientSize.Width<requested.Width || ClientSize.Height<requested.Height){
+   factor=Math.Min(factor,Math.Min(ClientSize.Width/(float)design.Width,ClientSize.Height/(float)design.Height));
+   ClientSize=new Size(Px(design.Width,factor),Px(design.Height,factor));
+  }
   if(zoom!=factor || buttonFace==null){
    zoom=factor;
    var old=buttonFace;var oldPin=pinFace;
@@ -95,7 +102,7 @@ partial class Monitor5 {
    ToolbarIcons();
   }
   foreach(Control c in Controls)c.Bounds=Scaled(c.Bounds,zoom);
-  ClientSize=new Size(Px(design.Width,zoom),Px(design.Height,zoom));
+
   Clamp(this,area);
  }
 }
