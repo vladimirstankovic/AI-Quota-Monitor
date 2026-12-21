@@ -42,10 +42,14 @@ partial class Monitor5 {
      shown.Add(compact);
      foreach(int dpi in new[]{96,120,144,168,192}){
       foreach(Size screen in new[]{new Size(1366,728),new Size(2560,1400)}){
+       testArea=null;Adjust(96);
+       Size basis=mini?new Size(420,single?103:145):(single?new Size(505,541):new Size(992,498));
+       float simulated=Fit(basis,new Rectangle(Point.Empty,screen),dpi);
+       foreach(Button btn in shown)if(!Scaled(new Rectangle(Point.Empty,basis),simulated).Contains(Scaled(btn.Bounds,simulated)))throw new Exception("Simulated bounds "+btn.Text);
        testArea=new Rectangle(Point.Empty,screen);Adjust(dpi);
        if(ClientSize.Width>screen.Width || ClientSize.Height>screen.Height)throw new Exception("Work area");
        foreach(Button item in shown){
-        if(!ClientRectangle.Contains(item.Bounds))throw new Exception("Scaled bounds "+item.Text);
+        if(!ClientRectangle.Contains(item.Bounds))throw new Exception("Scaled bounds "+item.Text+" "+item.Bounds+" client "+ClientRectangle+" dpi "+dpi+" zoom "+zoom+" area "+screen);
         foreach(Button other in shown)if(other!=item && item.Bounds.IntersectsWith(other.Bounds))throw new Exception("Scaled overlap "+item.Text);
        }
       }

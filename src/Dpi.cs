@@ -79,7 +79,8 @@ partial class Monitor5 {
  Font buttonFace,pinFace;
  protected override void Adjust(int dpi){renderDpi=dpi;SwitchMode(small);}
  void ScaleDashboard(){
-  Rectangle area=testArea??Screen.FromControl(this).WorkingArea;
+  Rectangle area=Screen.FromControl(this).WorkingArea;
+  if(testArea.HasValue)area=new Rectangle(area.Location,new Size(Math.Min(area.Width,testArea.Value.Width),Math.Min(area.Height,testArea.Value.Height)));
   Size design=ClientSize;
   float factor=fixedPreview && testArea==null?1:Fit(design,area,renderDpi);
   // Windows can cap a top-level window below the requested size.
