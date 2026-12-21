@@ -112,7 +112,7 @@ partial class Monitor5 {
   Txt(g,note,x+20,y0+322,333,29,13,sub);
  }
  protected override void OnPaint(PaintEventArgs e){
-  base.OnPaint(e);var saved=e.Graphics.Save();try{PaintScaled(e.Graphics);}finally{e.Graphics.Restore(saved);}
+  base.OnPaint(e);if(host!=null)return;var saved=e.Graphics.Save();try{PaintScaled(e.Graphics);}finally{e.Graphics.Restore(saved);}
  }
  void PaintScaled(Graphics g){
   g.ScaleTransform(zoom,zoom);
@@ -124,7 +124,7 @@ partial class Monitor5 {
    if(opt.SystemTheme)g.Clear(SystemColors.Control);
    g.DrawIcon(Icon,new Rectangle(16,16,48,48));
    Txt(g,"AI Quota Monitor",71,10,single?190:220,34,single?19:22,ink,true);
-   Txt(g,T("Verzija","Version")+" 1.0.0 · Beta 3 · Exp",72,42,210,22,13,sub);
+   Txt(g,T("Verzija","Version")+" 1.0.0 · Beta 3 · WPF",72,42,210,22,13,sub);
    Txt(g,s.paused?L("Praćenje je pauzirano"):L("Samo praćenje  ·  bez slanja poruka modelima"),18,single?500:456,455,32,14,sub);
    if(!single)Txt(g,!pref.Claude?"":scanning?L("Proveravam otvoreni Usage…"):L(info),470,456,355,32,13,sub,false,StringAlignment.Far);
   }else{
@@ -180,12 +180,13 @@ partial class Monitor5 {
   mute.AccessibleName=mute.Text+" "+(s.muted?T("isključena","off"):T("uključena","on"));
  }
  Button Tool(string label,int x,int y,int w,EventHandler click){
-  Button b=new Button();b.SetBounds(x,y,w,38);b.Text=label;b.Click+=click;
+  Button b=new Button();b.SetBounds(x,y,w,38);b.Text=label;b.Click+=click;commands[b]=click;
   b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=Hex("D4E6FF");
   b.ForeColor=blue;b.BackColor=Color.White;b.Font=new Font("Segoe UI",14,FontStyle.Bold,GraphicsUnit.Pixel);
   b.Cursor=Cursors.Hand;Controls.Add(b);return b;
  }
  void SwitchMode(bool mini){
+  if(host!=null){DisplayMode(mini);return;}
   bool changed=small!=mini;
   if(changed && mini)fullPos=Location;
   small=mini;
@@ -219,6 +220,7 @@ partial class Monitor5 {
  Point fullPos,drag;bool moving;
  bool pinned=true;
  void Render(){
+  if(host!=null){dashboard.Update();return;}
   left.Visible=!small && pref.Codex;right.Visible=!small && pref.Claude;
   refresh.Visible=!small && pref.Codex;readNow.Visible=!small && pref.Claude;
   refresh.Text=T("Osveži","Refresh");readNow.Text=L("Očitaj sada");
@@ -265,7 +267,7 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-beta.3-experimental.1";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
+  Text="AI Quota Monitor 1.0.0-beta.3-wpf.1";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{generation++;gemDue=0;s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
   mute=Tool("",411,22,166,delegate{Alerts();});
@@ -282,7 +284,7 @@ partial class Monitor5 {
    menu.Items.Insert(2,new ToolStripMenuItem(T("Obaveštenja","Notifications"),null,delegate{Alerts();}));
    menu.Items.Add(new ToolStripSeparator());
    menu.Items.Add(T("O aplikaciji","About"),null,delegate{About();});
-   menu.Closed+=delegate{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));};menu.Show(settings,0,settings.Height);
+   menu.Closed+=delegate{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));};MenuAt(menu,settings);
   });
   compact=Tool(L("Mini prikaz"),849,22,123,delegate{SwitchMode(!small);});
   pin=Tool(L("Otkači"),412,9,93,delegate{opt.Pin=pinned=!pinned;Store();TopMost=pinned;Render();});

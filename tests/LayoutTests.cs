@@ -42,6 +42,10 @@ partial class Monitor5 {
       if(pref.Codex)shown.AddRange(new[]{left,refresh});
      }
      shown.Add(compact);
+     new Dashboard(this).Preview(label);
+     if(extra && mode=="both" && !mini){
+      s.paused=true;new Dashboard(this).Preview(label+"-paused");s.paused=false;
+     }
      foreach(int dpi in new[]{96,120,144,168,192}){
       foreach(Size screen in new[]{new Size(1366,728),new Size(2560,1400)}){
        testArea=null;Adjust(96);

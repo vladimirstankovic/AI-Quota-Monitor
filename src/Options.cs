@@ -171,7 +171,7 @@ partial class Monitor5 {
    p.Icon=Icon;
    p.Paint+=delegate(object sender,PaintEventArgs e){Brand(e.Graphics,24,22,66);};
    p.Put(new Label{Text="AI Quota Monitor",Font=new Font("Segoe UI",19,FontStyle.Bold)},102,17,465,42);
-   p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Beta 3 · Exp  ·  "+T("Besplatna aplikacija","Free application" )},104,63,465,32);
+   p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Beta 3 · WPF  ·  "+T("Besplatna aplikacija","Free application" )},104,63,465,32);
    p.Put(new Label{Text=T("Pratite preostale kvote i vreme obnove limita za ChatGPT, Codex i Claude na jednom mestu.","Monitor remaining quotas and reset times for ChatGPT, Codex and Claude in one place.")},24,112,555,58);
    p.Section(T("Privatnost","Privacy"),175);
    p.Put(new Label{Text=T("Aplikacija ne šalje poruke AI modelima. Ako uključite istoriju, podaci se čuvaju na ovom računaru.","No prompts are sent to AI models. Optional usage history is stored locally on this computer.")},24,219,553,57);

@@ -32,7 +32,7 @@ partial class Monitor5 {
    };menu.Items.Add(item);
   }
   if(HasGem)menu.Items.Add(T("Prekini vezu","Disconnect"),null,delegate{StopGem();});
-  menu.Closed+=delegate{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));};menu.Show(owner,0,owner.Height);
+  menu.Closed+=delegate{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));};MenuAt(menu,owner);
  }
  async void GemTick(long t,bool wake){
   if(busyGem || s.paused || fixedPreview)return;

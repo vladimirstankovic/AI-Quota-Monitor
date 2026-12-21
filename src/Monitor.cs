@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using D=System.Collections.Generic.Dictionary<string,object>;
 
 [assembly:System.Reflection.AssemblyProduct("AI Quota Monitor")]
-[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0-beta.3-experimental.1")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0-beta.3-wpf.1")]
 [assembly:System.Reflection.AssemblyFileVersion("1.0.0.3")]
 public class Snapshot {
  public int h=-1,week=-1;
@@ -75,7 +75,7 @@ partial class Monitor5 : AdaptiveForm {
    p.BeginErrorReadLine();
    using(var timer=new System.Threading.Timer(delegate(object o){try{p.Kill();}catch{}},null,35000,-1)){
     try{
-     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-beta.3-experimental.1"}});
+     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-beta.3-wpf.1"}});
      p.StandardInput.WriteLine("{\"method\":\"initialized\",\"params\":{}}");
      D account=Val(Call(p,2,"account/read",new{refreshToken=false}),"account") as D;
      if(!object.Equals(Val(account,"type"),"chatgpt"))throw new UnauthorizedAccessException();
@@ -200,6 +200,7 @@ partial class Monitor5 : AdaptiveForm {
   catch{Log("Notification state corrupt; paused");s.paused=true;s.muted=true;}
   Design();
   if(testOnly)return;
+  OpenDashboard();
   tray.Icon=Icon;tray.Text=Text;tray.Visible=true;tray.DoubleClick+=delegate{OpenPanel();};
   tray.ContextMenu=new ContextMenu(new[]{new MenuItem(L("Otvori"),delegate{OpenPanel();}),new MenuItem(L("Izađi"),delegate{LeaveApp();}),new MenuItem(T("O aplikaciji","About"),delegate{About();})});
   FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!quit && e.CloseReason==CloseReason.UserClosing){if(opt.ExitX){e.Cancel=!Confirm();return;}
@@ -235,6 +236,12 @@ partial class Monitor5 : AdaptiveForm {
    form.pref.Codex=form.pref.Claude=true;form.s.h=40;form.s.week=89;form.s.reset=Now()+3107;form.s.checkedAt=Now();
    form.cf=88;form.week=77;form.end=Now()+15672;form.we=Now()+100000;form.seen=Now()-180;
    form.PreviewTest();
+   using(var mounted=new Monitor5(false,true)){
+    mounted.pref.Codex=mounted.pref.Claude=true;
+    mounted.OpenDashboard();mounted.SwitchMode(true);mounted.SwitchMode(false);
+    mounted.Render();if(mounted.host.Child==null)throw new Exception("WPF host");
+    mounted.tray.Dispose();
+   }
    foreach(bool mini in new[]{false,true}){
     testStage=mini?"Mini layout":"Main layout";
     form.SwitchMode(mini);
