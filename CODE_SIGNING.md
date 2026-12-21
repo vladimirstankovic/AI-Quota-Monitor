@@ -4,11 +4,7 @@
 
 ## Plan
 
-The project intends to apply to the [SignPath Foundation](https://signpath.org) open-source programme. If approved, Windows release artifacts will carry this attribution:
-
-> Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-With a SignPath Foundation certificate, SignPath Foundation appears as the publisher of the signed files.
+An application to the [SignPath Foundation](https://signpath.org) open-source programme was not accepted in December 2026. The Foundation looks for existing public visibility and community adoption, and this project is still new. The project may reapply later or use another signing provider. Until a certificate is issued, releases stay unsigned. This page will be updated before any signed release is published.
 
 ## Scope
 
@@ -23,7 +19,7 @@ With a SignPath Foundation certificate, SignPath Foundation appears as the publi
 | --- | --- |
 | Maintainer, committer, reviewer and release approver | [Vladimir Stanković](https://github.com/vladimirstankovic) |
 
-Multi-factor authentication is required on GitHub and on SignPath for every account with signing or approval rights. The `main` branch cannot be force-pushed or deleted.
+Multi-factor authentication will be required on GitHub and on the signing service for every account with signing or approval rights. The `main` branch cannot be force-pushed or deleted.
 
 ## Privacy
 
