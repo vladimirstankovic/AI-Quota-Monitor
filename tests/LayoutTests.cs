@@ -44,6 +44,9 @@ partial class Monitor5 {
      shown.Add(compact);
      new Dashboard(this).Preview(label);
      if(extra && mode=="both" && !mini){
+      var oldFive=opt.Five;var oldH=s.h;
+      opt.Five=20;s.h=10;gem.Five=17;new Dashboard(this).Preview(label+"-states");
+      opt.Five=oldFive;s.h=oldH;gem.Five=76;
       s.paused=true;new Dashboard(this).Preview(label+"-paused");s.paused=false;
      }
      foreach(int dpi in new[]{96,120,144,168,192}){

@@ -49,7 +49,7 @@ partial class Monitor5 {
   if(!File.Exists("history.tsv"))return new List<Reading>();
   return File.ReadLines("history.tsv",Encoding.UTF8).Select(Reading.Parse).Where(r=>r!=null && r.Time.Date>=today.AddDays(-29)&&r.Time.Date<=today).Reverse().OrderByDescending(r=>r.Time).ToList();
  }
- static string[] Headers(){return new[]{T("Vreme očitavanja","Reading time"),L("Servis"),T("Preostalo za 5 h","5-hour left"),T("Preostalo nedeljno","Weekly left")};}
+ static string[] Headers(){return new[]{T("Vreme očitavanja","Reading time"),T("Servis","Service"),T("Preostalo za 5 h","5-hour left"),T("Preostalo nedeljno","Weekly left")};}
  static void ExportRows(string file,IEnumerable<Reading> rows){
   using(var w=new StreamWriter(file,false,new UTF8Encoding(true))){
    w.WriteLine(String.Join(",",Headers()));foreach(var row in rows)w.WriteLine(row.Csv());
@@ -82,7 +82,7 @@ partial class Monitor5 {
   ShowSettings(null,true);
   foreach(int n in new[]{0,1,7,30}){
    var rows=new List<Reading>();
-   for(int i=0;i<n;i++)for(int j=0;j<2;j++)for(int k=0;k<2;k++)
+   for(int i=0;i<n;i++)for(int j=0;j<2;j++)for(int k=0;k<3;k++)
     rows.Add(new Reading{Time=today.AddDays(-i).AddHours(17-j*4-k),Service=Services[k],Five=j==0?90-i%20:(i*17+k*41+8)%101,Week=60+i});
    HistoryView(rows,today,n==30?30:7,"history-"+n);
   }
@@ -92,7 +92,7 @@ partial class Monitor5 {
   var p=Ui.Panel(width,650);var w=Modal(T("Istorija kvota","Quota history"),p);
   Ui.Text(p,T("Istorija kvota","Quota history"),24,17,285,23,true);
   var period=Ui.Pick(p,T("Period","Period"),new[]{T("7 dana","7 days"),T("30 dana","30 days")},initial==7?0:1,367,16,119);
-  var filter=Ui.Pick(p,L("Servis"),new[]{T("Svi servisi","All services"),"ChatGPT / Codex","Claude","Gemini"},0,493,16,243);
+  var filter=Ui.Pick(p,T("Servis","Service"),new[]{T("Svi servisi","All services"),"ChatGPT / Codex","Claude","Gemini"},0,493,16,243);
   var rows=new List<Reading>();
   var export=Ui.Button(p,T("Izvezi CSV","Export CSV"),750,15,166,()=>{
    var save=new Microsoft.Win32.SaveFileDialog{Filter="CSV (*.csv)|*.csv",FileName="AI-Quota-Monitor.csv",DefaultExt=".csv"};
@@ -101,7 +101,7 @@ partial class Monitor5 {
   Ui.Put(p,new Border{Background=Brushes.White,BorderBrush=Ui.B("Track"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(12)},22,68,896,294);
   Ui.Text(p,T("Najniža preostala petočasovna kvota po danu","Lowest 5-hour quota remaining per day"),40,82,550,18,true);
   var legend=Ui.Text(p,"",535,86,364,13,false,"Muted",TextAlignment.Right);
-  for(int k=0;k<=4;k++)Ui.Text(p,(100-25*k)+"%",30,123+k*36,55,12,false,"Muted",TextAlignment.Right);
+  for(int k=0;k<=4;k++)Ui.Text(p,(100-25*k)+"%",30,133+k*36,55,12,false,"Muted",TextAlignment.Right);
   var scroll=Ui.Put(p,new ScrollViewer{HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,Focusable=true},94,109,804,218);
   System.Windows.Automation.AutomationProperties.SetName(scroll,T("Dnevni minimum","Daily minimum"));
   var hint=Ui.Text(p,"",40,332,854,13,false,"Muted");
@@ -145,7 +145,7 @@ partial class Monitor5 {
      double h=v*1.44;
      var bar=Ui.Put(chart,new Border{Background=Ui.ColorFor(v,opt.Five),CornerRadius=new CornerRadius(3,3,0,0),ToolTip=services[j]+" · "+v+"%"},x-12,166-h,24,h);
      System.Windows.Automation.AutomationProperties.SetName(bar,(string)bar.ToolTip);
-     Ui.Text(chart,v.ToString(CI.InvariantCulture),x-16,146-h,32,12,true,"Ink",TextAlignment.Center);
+     var number=Ui.Text(chart,v.ToString(CI.InvariantCulture),x-16,146-h,32,12,true,"Ink",TextAlignment.Center);number.Background=Brushes.White;
     }
     if(!any)Ui.Text(chart,"—",center-17,139,34,15,false,"Muted",TextAlignment.Center);
    }

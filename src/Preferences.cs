@@ -50,6 +50,7 @@ partial class Monitor5 {
     f.AutoScaleMode=AutoScaleMode.None;f.ClientSize=new Size(648,618);
     f.BackColor=baseBg;f.ForeColor=ink;f.FormBorderStyle=FormBorderStyle.FixedDialog;
     f.MaximizeBox=f.MinimizeBox=false;f.Icon=Icon;
+    bool openGem=false;
     bool initial=preview || !(pref.Claude || pref.Codex);
     ComboBox lang=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Language / Jezik"};
     lang.Items.AddRange(new object[]{"English","Srpski (latinica)"});
@@ -75,10 +76,10 @@ partial class Monitor5 {
     if(initial){add(caption,460,18,163,22);add(lang,461,43,163,30);}
     else{
      f.ClientSize=new Size(648,688);
-     var gemBtn=new Button{Text=T("Podesi…","Configure…"),FlatStyle=FlatStyle.Flat,ForeColor=blue,BackColor=Color.White};
+     var gemBtn=new Button{Text=T("Sačuvaj i podesi…","Save & configure…").Replace("&","&&"),FlatStyle=FlatStyle.Flat,ForeColor=blue,BackColor=Color.White};
      var tag=new Label{Text=T("Eksperimentalno","Experimental"),ForeColor=Hex("784600"),BackColor=Hex("FFF0CF"),TextAlign=ContentAlignment.MiddleCenter};
-     add(new Label{Text="Gemini",Font=strong},42,483,128,31);add(tag,176,481,149,28);add(gemBtn,480,478,122,34);
-     gemBtn.Click+=delegate{GemMenu(gemBtn);};
+     add(new Label{Text="Gemini",Font=strong},42,483,128,31);add(tag,176,481,149,28);add(gemBtn,426,478,176,34);
+     gemBtn.Click+=delegate{ok.PerformClick();openGem=f.DialogResult==DialogResult.OK;};
     }
     add(a,96,112,510,31);add(desc,95,147,505,23);
     add(location,95,175,378,32);add(browse,480,174,122,34);
@@ -109,7 +110,7 @@ partial class Monitor5 {
      f.Text="AI Quota Monitor";
      ver.Text=T("Verzija","Version")+" 1.0.0 · Beta 3 · WPF";
      title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):T("Servisi","Providers");
-     intro.Text=sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
+     intro.Text=!initial?T("Izaberi Codex ili Claude i po želji dodaj Gemini.","Choose Codex or Claude and optionally add Gemini."):sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
      caption.Text=sr?"Jezik":"Language";
      desc.Text=sr?"Koristi postojeću prijavu u Codex CLI preko ChatGPT pretplate.":"Uses your existing ChatGPT subscription sign-in in Codex CLI.";
      location.Text=found?(sr?"Codex CLI je pronađen  ·  Proveri putanju":"Codex CLI found  ·  Review path"):(sr?"Pronađi zvanični codex.exe":"Locate the official codex.exe");
@@ -183,6 +184,7 @@ partial class Monitor5 {
      pref=next;f.DialogResult=DialogResult.OK;
     };
     if(f.ShowDialog()!=DialogResult.OK)return false;
+    if(openGem)BeginInvoke(new Action(()=>GemMenu(settings)));
     due=nextCheck=scanDue=0;return true;
     }
    }
