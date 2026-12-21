@@ -15,7 +15,7 @@ foreach($n in 'UIAutomationClient','UIAutomationTypes','WindowsBase'){
  $refs+="/reference:$fx\WPF\$n.dll"
 }
 try{
- & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32manifest:src\app.manifest /win32icon:src\clock.ico @refs "/out:$exe" src\Monitor.cs src\Design.cs src\Usage.cs src\Preferences.cs tests\ProviderTests.cs tests\LayoutTests.cs src\Dpi.cs src\Stability.cs src\Language.cs src\Options.cs /reference:Microsoft.CSharp.dll
+ & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32manifest:src\app.manifest /win32icon:src\clock.ico @refs "/out:$exe" src\Monitor.cs src\Design.cs src\Usage.cs src\Preferences.cs tests\ProviderTests.cs tests\LayoutTests.cs src\Dpi.cs src\Stability.cs src\Gemini.cs src\GeminiPanel.cs src\Language.cs src\Options.cs /reference:Microsoft.CSharp.dll
  if($LASTEXITCODE){throw 'C# compilation failed.'}
  Copy-Item src\clock.ico,docs\START.txt,LICENSE,PRIVACY.md -Destination $work
  $check=Start-Process $exe -ArgumentList '--test' -WorkingDirectory $work -PassThru
@@ -28,7 +28,7 @@ try{
  $previewFolder=Join-Path $root 'build\previews'
  New-Item -ItemType Directory -Force -Path $previewFolder | Out-Null
  Copy-Item "$work\TestData\previews\*.png" -Destination $previewFolder -Force
- $name='AI-Quota-Monitor-1.0.0-beta.2'
+ $name='AI-Quota-Monitor-1.0.0-beta.3-experimental.1'
  $portable=Join-Path $root 'build\portable'
  New-Item -ItemType Directory -Path $portable -Force | Out-Null
  $files=@('AIQuotaMonitor.exe','clock.ico','START.txt','LICENSE','PRIVACY.md')

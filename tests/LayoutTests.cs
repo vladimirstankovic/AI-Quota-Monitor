@@ -24,12 +24,14 @@ partial class Monitor5 {
   source="Claude Desktop";info="Pročitano iz Claude Desktopa";s.allowed=true;
   foreach(string language in new[]{"sr","en"}){
    foreach(string mode in new[]{"both","claude","codex"}){
+    foreach(bool extra in new[]{false,true}){
+    gem=extra?new GeminiReading{Five=76,Week=75,Reset=Now()+1200,Weekly=Now()+120000,Read=Now(),Updated=Now()}:null;
     pref.Language=language;pref.Codex=mode!="claude";pref.Claude=mode!="codex";
     ApplyLanguage();
-    if(mode=="both"){Alerts(true);General(true);About(true);}
+    if(!extra && mode=="both"){Alerts(true);General(true);About(true);}
     foreach(bool mini in new[]{false,true}){
      string label=language+"-"+mode+(mini?"-mini":"-full");
-     testStage=label;
+     if(extra)label+="-gemini";testStage=label;
      SwitchMode(mini);
      if(settings.Text!=(language=="sr"?"Podešavanja":"Settings"))throw new Exception("Language");
      List<Button> shown=new List<Button>();
@@ -44,6 +46,7 @@ partial class Monitor5 {
       foreach(Size screen in new[]{new Size(1366,728),new Size(2560,1400)}){
        testArea=null;Adjust(96);
        Size basis=mini?new Size(420,single?103:145):(single?new Size(505,541):new Size(992,498));
+       basis.Height+=Extra;
        float simulated=Fit(basis,new Rectangle(Point.Empty,screen),dpi);
        foreach(Button btn in shown)if(!Scaled(new Rectangle(Point.Empty,basis),simulated).Contains(Scaled(btn.Bounds,simulated)))throw new Exception("Simulated bounds "+btn.Text);
        testArea=new Rectangle(Point.Empty,screen);Adjust(dpi);
@@ -74,6 +77,7 @@ partial class Monitor5 {
     }
    }
   }
-  pref.Codex=pref.Claude=true;pref.Language=previous;ApplyLanguage();
+  }
+  gem=null;pref.Codex=pref.Claude=true;pref.Language=previous;ApplyLanguage();
  }
 }

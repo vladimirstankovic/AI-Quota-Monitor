@@ -100,7 +100,7 @@ partial class Monitor5 {
      bool sr=locale=="sr";
      bool found=preview || Preferences.Valid(cli);
      f.Text="AI Quota Monitor";
-     ver.Text=T("Verzija","Version")+" 1.0.0 · Beta 2";
+     ver.Text=T("Verzija","Version")+" 1.0.0 · Beta 3 · Exp";
      title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):L("Jezik i servisi");
      intro.Text=sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
      caption.Text=sr?"Jezik":"Language";
