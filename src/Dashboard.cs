@@ -80,7 +80,7 @@ partial class Monitor5 {
    using(var bm=new Dg.Bitmap(96,96))
    using(var g=Dg.Graphics.FromImage(bm))
    using(var ms=new MemoryStream()){
-    g.SmoothingMode=Dg.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+    g.SmoothingMode=Dg.Drawing2D.SmoothingMode.AntiAlias;
     if(id<0)g.DrawIcon(app.Icon,new Dg.Rectangle(0,0,96,96));else Logo(g,0,0,id==1,96);
     bm.Save(ms,Dg.Imaging.ImageFormat.Png);ms.Position=0;
     var image=new I.BitmapImage();image.BeginInit();image.CacheOption=I.BitmapCacheOption.OnLoad;image.StreamSource=ms;image.EndInit();image.Freeze();
@@ -95,7 +95,7 @@ partial class Monitor5 {
    canvas.Width=width;canvas.Height=Size.Height;canvas.Background=M.Brushes.White;
    M.TextOptions.SetTextFormattingMode(canvas,M.TextFormattingMode.Ideal);
    if(a.small){
-    var grip=Box(0,0,350,46,"#F3F7FD");
+    Box(0,0,350,46,"#F3F7FD");
     Box(350,0,130,46,"#F3F7FD");
     Image(-1,12,9,28);Label("AI Quota Monitor",49,10,205,17,true,Ink,W.TextAlignment.Left);
     var area=Box(0,0,347,46,"#00000000");area.Cursor=System.Windows.Input.Cursors.SizeAll;
@@ -205,7 +205,7 @@ partial class Monitor5 {
     note.ToolTip=note.Text;detail.ToolTip=detail.Text;
    });
   }
-  internal void Update(){long t=Now();foreach(var action in changes)action(t);}
+  internal void Update(){canvas.Background=app.opt.SystemTheme?W.SystemColors.ControlBrush:M.Brushes.White;long t=Now();foreach(var action in changes)action(t);}
   internal void Preview(string label){
    Update();canvas.Measure(new W.Size(Size.Width,Size.Height));canvas.Arrange(new W.Rect(0,0,Size.Width,Size.Height));canvas.UpdateLayout();
    foreach(var text in labels){
