@@ -72,13 +72,20 @@ partial class Monitor5 {
      if(y>=100 && y<462 && c!=badge)c.BackColor=Color.White;
     };
     add(title,21,16,427,39);add(intro,23,60,431,28);
-    add(caption,460,18,163,22);add(lang,461,43,163,30);
+    if(initial){add(caption,460,18,163,22);add(lang,461,43,163,30);}
+    else{
+     f.ClientSize=new Size(648,688);
+     var gemBtn=new Button{Text=T("Podesi…","Configure…"),FlatStyle=FlatStyle.Flat,ForeColor=blue,BackColor=Color.White};
+     var tag=new Label{Text=T("Eksperimentalno","Experimental"),ForeColor=Hex("784600"),BackColor=Hex("FFF0CF"),TextAlign=ContentAlignment.MiddleCenter};
+     add(new Label{Text="Gemini",Font=strong},42,483,128,31);add(tag,176,481,149,28);add(gemBtn,480,478,122,34);
+     gemBtn.Click+=delegate{GemMenu(gemBtn);};
+    }
     add(a,96,112,510,31);add(desc,95,147,505,23);
     add(location,95,175,378,32);add(browse,480,174,122,34);
     add(b,96,245,510,31);add(badge,380,248,148,26);badge.BringToFront();
     add(manual,95,279,512,24);add(scan,98,305,513,31);
     add(hist,42,373,560,29);add(msg,59,405,539,42);
-    add(cancel,321,483,118,41);add(ok,451,483,173,41);
+    add(cancel,321,initial?483:553,118,41);add(ok,451,initial?483:553,173,41);
     foreach(Button btn in new[]{browse,cancel,ok}){
      btn.FlatStyle=FlatStyle.Flat;btn.FlatAppearance.BorderColor=btn==ok?blue:Hex("BCCFE7");
      btn.BackColor=btn==ok?blue:Color.White;btn.ForeColor=btn==ok?Color.White:blue;
@@ -101,7 +108,7 @@ partial class Monitor5 {
      bool found=preview || Preferences.Valid(cli);
      f.Text="AI Quota Monitor";
      ver.Text=T("Verzija","Version")+" 1.0.0 · Beta 3 · WPF";
-     title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):L("Jezik i servisi");
+     title.Text=initial?(sr?"Šta želiš da pratiš?":"What would you like to track?"):T("Servisi","Providers");
      intro.Text=sr?"Izaberi jedan ili oba servisa. Izbor možeš promeniti kasnije.":"Choose one or both services. You can change this later.";
      caption.Text=sr?"Jezik":"Language";
      desc.Text=sr?"Koristi postojeću prijavu u Codex CLI preko ChatGPT pretplate.":"Uses your existing ChatGPT subscription sign-in in Codex CLI.";

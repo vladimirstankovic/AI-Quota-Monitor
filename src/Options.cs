@@ -7,7 +7,7 @@ using System.Web.Script.Serialization;
 using System.Diagnostics;
 using Microsoft.Win32;
 public class Options {
- public bool Chat=true,Claude=true,Sound=true,Reminder=true,Low=true,Weekly=true,Reset;
+ public bool Chat=true,Claude=true,Sound=true,Reminder=true,Low=true,Weekly=true,Reset=true,Gemini=true;
  public int Minutes=10,Five=10,Week=10;
  public bool Pin=true,Hidden,ExitX,SystemTheme,Hint;
  public int X=int.MinValue,Y;
@@ -113,32 +113,6 @@ partial class Monitor5 {
    var box=Put(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},353,y,226,32);box.Items.AddRange(items);box.SelectedIndex=Math.Max(0,i);return box;
   }
  }
- void Alerts(bool preview=false){
-  using(var p=new Page(T("Obaveštenja","Notifications"),538)){
-   var enabled=p.Box(T("Windows obaveštenja","Windows notifications"),12,!s.muted);
-   p.Section(T("Servisi","Services"),58);
-   var chat=p.Box("ChatGPT / Codex",94,opt.Chat,30,250);chat.Enabled=pref.Codex;
-   var claude=p.Box("Claude",94,opt.Claude,310,250);claude.Enabled=pref.Claude;
-   p.Section(T("Upozorenja","Alerts"),140);
-   int[] mins={5,10,15,30,60},pct={5,10,15,20,25};
-   var rem=p.Box(T("Podseti me pre obnove limita","Remind me before reset"),180,opt.Reminder,30,317);
-   var min=p.Pick(183,Array.ConvertAll(mins,x=>x+" min"),Array.IndexOf(mins,opt.Minutes));
-   var low=p.Box(T("Petočasovna kvota padne na","5-hour quota drops to"),226,opt.Low,30,317);
-   var five=p.Pick(229,Array.ConvertAll(pct,x=>x+"%"),Array.IndexOf(pct,opt.Five));
-   var weekly=p.Box(T("Nedeljna kvota padne na","Weekly quota drops to"),272,opt.Weekly,30,317);
-   var weekBox=p.Pick(275,Array.ConvertAll(pct,x=>x+"%"),Array.IndexOf(pct,opt.Week));
-   var renewed=p.Box(T("Obavesti me kada se limit obnovi","Notify me after the 5-hour limit resets"),318,opt.Reset);
-   var sound=p.Box(T("Zvučno obaveštenje","Notification sound"),360,opt.Sound);
-   p.Put(new Label{ForeColor=sub,Text=T("Jednom po vrsti upozorenja, servisu i periodu.","Once per alert type, service and period.")},30,414,550,50);
-   p.Btn(T("Testiraj obaveštenje","Test notification"),22,480,215).Click+=delegate{Notify("AI Quota Monitor",T("Probno obaveštenje","Test notification"),sound.Checked);};
-   p.ok.Click+=delegate{
-    opt.Chat=chat.Checked;opt.Claude=claude.Checked;opt.Sound=sound.Checked;opt.Reminder=rem.Checked;opt.Low=low.Checked;opt.Weekly=weekly.Checked;opt.Reset=renewed.Checked;
-    opt.Minutes=mins[min.SelectedIndex];opt.Five=pct[five.SelectedIndex];opt.Week=pct[weekBox.SelectedIndex];
-    if(Store()){s.muted=!enabled.Checked;Save();Render();p.Close();}
-   };
-   if(preview)p.Preview();else p.ShowDialog(this);
-  }
- }
  void General(bool preview=false){
   using(var p=new Page(T("Opšta podešavanja","General settings"),510)){
    p.Section(T("Pokretanje i zatvaranje","Startup and closing"),16);
@@ -218,29 +192,5 @@ partial class Monitor5 {
  }
  void Brand(Graphics g,int x,int y,int size){
   using(var logo=new Icon(Path.Combine(root,"clock.ico"),size,size))g.DrawIcon(logo,new Rectangle(x,y,size,size));
- }
- void Daily(Graphics g,ListView list){
-  var now=DateTime.Today;
-  Txt(g,T("Poslednje očitavanje po danu · preostala kvota (5 h)","Last reading per day · remaining 5-hour quota"),12,3,550,25,15,ink,true);
-  for(int k=0;k<7;k++){
-   var day=now.AddDays(k-6);
-   int x=16+k*85;
-   Txt(g,day.ToString("dd.MM."),x,105,80,24,12,sub);
-   for(int n=0;n<2;n++){
-    string service=n==0?"ChatGPT":"Claude";
-    foreach(ListViewItem item in list.Items){
-     if(item.SubItems[1].Text!=service || !item.Text.StartsWith(day.ToString("dd.MM.yyyy.")))continue;
-     int value;
-     if(int.TryParse(item.SubItems[2].Text.TrimEnd('%'),out value) && value>=0 && value<=100){
-      int h=Math.Max(1,value*55/100);
-      Round(g,n==0?mint:orange,x+n*32,103-h,26,h,3);
-      Txt(g,value.ToString(),x+n*32-2,82-h,34,20,12,ink);
-     }
-     break;
-    }
-   }
-  }
-  Txt(g,"● ChatGPT",16,130,112,23,13,Hex("087550"),true);
-  Txt(g,"● Claude",132,130,110,23,13,Hex("AC481A"),true);
  }
 }

@@ -232,23 +232,6 @@ partial class Monitor5 {
   if(pref.Claude && tips.GetToolTip(right)!=ReadDetails())tips.SetToolTip(right,ReadDetails());
   Invalidate();
  }
- void History(){
-  using(Form dialog=new AdaptiveForm()){
-   dialog.Text=L("Istorija promena kvota");dialog.ClientSize=new Size(620,370);dialog.StartPosition=FormStartPosition.CenterParent;
-   ListView list=new ListView();list.Dock=DockStyle.Fill;list.View=View.Details;list.FullRowSelect=true;list.GridLines=false;
-   list.Font=new Font("Segoe UI",10);
-   foreach(string title in new[]{L("Vreme promene"),L("Servis"),L("5 h preostalo"),L("7 d preostalo")})list.Columns.Add(title,title==L("Vreme promene")?188:135);
-   if(File.Exists("history.tsv")){
-    string[] rows=File.ReadAllLines("history.tsv");
-    for(int i=rows.Length-1;i>=0;i--){string[] cols=rows[i].Split('\t');if(cols.Length==4)list.Items.Add(new ListViewItem(cols));}
-   }
-   if(list.Items.Count==0){
-    Label empty=new Label{Text=pref.History?L("Još nema promena kvota."):L("Istorija je isključena. Uključi je u Podešavanjima."),Dock=DockStyle.Bottom,Height=54,TextAlign=ContentAlignment.MiddleCenter,BackColor=baseBg,ForeColor=ink};
-    dialog.Controls.Add(empty);
-   }
-   dialog.Controls.Add(list);if(list.Items.Count>0){dialog.ClientSize=new Size(620,530);var plot=new Panel{Dock=DockStyle.Top,Height=160,BackColor=Color.White};plot.Paint+=delegate(object sender,PaintEventArgs e){float z=plot.Height/160f;e.Graphics.ScaleTransform(z,z);Daily(e.Graphics,list);};dialog.Controls.Add(plot);}dialog.ShowDialog(this);
-  }
- }
  string previousA="",previousB="";
  void Record(bool c,int a,int b,long time){
   if(!pref.History)return;
@@ -267,24 +250,13 @@ partial class Monitor5 {
  }
  void Design(){
   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
-  Text="AI Quota Monitor 1.0.0-beta.3-wpf.1";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
+  Text="AI Quota Monitor 1.0.0-beta.3-wpf.2";Icon=new Icon(Path.Combine(root,"clock.ico"),48,48);
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   pause=Tool("",303,22,99,delegate{generation++;gemDue=0;s.paused=!s.paused;due=nextCheck=scanDue=0;Save();Render();});
   mute=Tool("",411,22,166,delegate{Alerts();});
   history=Tool(L("Istorija"),586,22,96,delegate{History();});
   settings=Tool(L("Podešavanja"),691,22,149,delegate{
-   var menu=new ContextMenuStrip();
-   menu.Items.Add("Gemini · Experimental",null,delegate{GemMenu(settings);});
-   menu.Items.Add(L("Otvori dnevnik"),null,delegate{Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+log+"\"");});
-   menu.Items.Add(L("Osveži aktivne servise"),null,delegate{due=scanDue=nextCheck=0;Poll();});
-   menu.Items.Add(L("Mini prikaz uvek na vrhu"),null,delegate{opt.Pin=pinned=!pinned;Store();Render();});
-   ((ToolStripMenuItem)menu.Items[3]).Checked=pinned;
-   menu.Items.Insert(0,new ToolStripMenuItem(L("Jezik i servisi"),null,delegate{if(Configure()){ApplyLanguage();Poll();}}));
-   menu.Items.Insert(0,new ToolStripMenuItem(T("Opšta podešavanja","General settings"),null,delegate{General();}));
-   menu.Items.Insert(2,new ToolStripMenuItem(T("Obaveštenja","Notifications"),null,delegate{Alerts();}));
-   menu.Items.Add(new ToolStripSeparator());
-   menu.Items.Add(T("O aplikaciji","About"),null,delegate{About();});
-   menu.Closed+=delegate{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));};MenuAt(menu,settings);
+   ShowSettings(null);
   });
   compact=Tool(L("Mini prikaz"),849,22,123,delegate{SwitchMode(!small);});
   pin=Tool(L("Otkači"),412,9,93,delegate{opt.Pin=pinned=!pinned;Store();TopMost=pinned;Render();});

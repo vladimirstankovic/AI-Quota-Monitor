@@ -1,6 +1,6 @@
 Gemini Experimental: Podešavanja > Gemini > Poveži prozor. Otvori https://gemini.google.com/usage na engleskom u zasebnom prozoru sa jednim tabom i klikni na njega posle OK. Ne minimizuj. Osvežavanje na 5 min uključi posebno u istom meniju. Veza traje do izlaska.
 
-AI Quota Monitor • 1.0.0-beta.3-wpf.1
+AI Quota Monitor • 1.0.0-beta.3-wpf.2
 Probni program za Windows 10/11 x64. Pri prvom pokretanju odaberi Srpski (latinica) ili English. Jezik se menja i preko Podešavanja → Jezik i servisi (Settings → Language and providers).
 
 Ako si preuzeo izvorni paket, raspakuj ga u nov folder i pokreni Test-Portable.cmd. Potrebni su Windows PowerShell 5.1 i .NET Framework 4.8. Ako već imaš prenosivi paket sa izvršnim programom, raspakuj ga i pokreni AIQuotaMonitor.exe. Ovo izdanje ne menja prethodni monitor. Zatvori ga preko menija Izađi dok testiraš novu verziju da ne dobiješ dvostruka obaveštenja.

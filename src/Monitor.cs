@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using D=System.Collections.Generic.Dictionary<string,object>;
 
 [assembly:System.Reflection.AssemblyProduct("AI Quota Monitor")]
-[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0-beta.3-wpf.1")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0-beta.3-wpf.2")]
 [assembly:System.Reflection.AssemblyFileVersion("1.0.0.3")]
 public class Snapshot {
  public int h=-1,week=-1;
@@ -75,7 +75,7 @@ partial class Monitor5 : AdaptiveForm {
    p.BeginErrorReadLine();
    using(var timer=new System.Threading.Timer(delegate(object o){try{p.Kill();}catch{}},null,35000,-1)){
     try{
-     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-beta.3-wpf.1"}});
+     Call(p,1,"initialize",new{clientInfo=new{name="ai_quota_monitor",title="AI Quota Monitor",version="1.0.0-beta.3-wpf.2"}});
      p.StandardInput.WriteLine("{\"method\":\"initialized\",\"params\":{}}");
      D account=Val(Call(p,2,"account/read",new{refreshToken=false}),"account") as D;
      if(!object.Equals(Val(account,"type"),"chatgpt"))throw new UnauthorizedAccessException();
@@ -226,7 +226,7 @@ partial class Monitor5 : AdaptiveForm {
   if(white<110)throw new InvalidOperationException("Card "+name+" - white pixels "+white+"/119");
  }
  static void Test(){
-  testStage="Gemini";GeminiReading.Test();
+  testStage="Gemini";GeminiReading.Test();HistoryTests();
   Usage.Test();
   ProviderTests();
   testStage="Countdown and percent format";

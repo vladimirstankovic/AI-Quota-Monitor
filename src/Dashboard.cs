@@ -48,8 +48,8 @@ partial class Monitor5 {
   static M.Brush Brush(string color){
    var b=new M.SolidColorBrush((M.Color)M.ColorConverter.ConvertFromString(color));b.Freeze();return b;
   }
-  static readonly M.Brush[] colors={Brush("#009E78"),Brush("#D96C40"),Brush("#286CE5")};
-  static readonly M.Brush quiet=Brush(Muted),dark=Brush(Ink),inactive=Brush("#8393A8");
+  
+  static readonly M.Brush quiet=Brush(Muted),dark=Brush(Ink),inactive=Ui.B("StateUnknownBrush");
   TControl Put<TControl>(TControl item,double x,double y,double width,double height) where TControl:W.FrameworkElement {
    item.Width=width;item.Height=height;C.Canvas.SetLeft(item,x);C.Canvas.SetTop(item,y);canvas.Children.Add(item);return item;
   }
@@ -127,13 +127,13 @@ partial class Monitor5 {
    });
    Btn(narrow?"":T("Obaveštenja","Notifications"),"\uEA8F",x+(narrow?49:118),25,narrow?45:146,Cmd(app.mute),Blue,T("Obaveštenja","Notifications"));
    Btn(narrow?"":L("Istorija"),"\uE81C",x+(narrow?98:266),25,narrow?45:100,Cmd(app.history),Blue,L("Istorija"));
-   Btn(narrow?"":L("Podešavanja"),"\uE713",x+(narrow?147:368),25,narrow?45:134,Cmd(app.settings),Blue,L("Podešavanja"));
+   C.Button anchor=null;anchor=Btn(narrow?"":L("Podešavanja"),"\uE713",x+(narrow?147:368),25,narrow?45:134,()=>app.ShowSettings(anchor),Blue,L("Podešavanja"));
    Box(w-96,33,1,20,Line);
    Btn(narrow?"":L("Izađi"),"\uE7E8",w-90,25,narrow?62:82,Cmd(app.leave),"#B52834",L("Izađi"));
    Box(0,84,w,1,Line);Box(0,506,w,56,"#F5F8FC");Box(0,505,w,1,Line);
-   var footer=Label("",24,524,w-294,14,false,Muted,W.TextAlignment.Left);
+   var footer=Label("",24,524,w-315,14,false,Muted,W.TextAlignment.Left);
    changes.Add(t=>footer.Text=app.s.paused?T("Pauza · vreme do obnove i dalje teče","Paused · countdowns continue"):T("Samo praćenje · bez poruka modelima","Monitoring only · no model prompts"));
-   Btn("Gemini","\uE946",w-264,516,106,()=>app.GemMenu(app.settings),Blue,"Gemini · Experimental");
+   Btn(T("Osveži sve","Refresh all"),"\uE72C",w-286,516,132,app.RefreshAll);
    Btn(L("Mini prikaz"),"\uE8A7",w-151,516,136,Cmd(app.compact));
   }
   void Provider(int id,int index,int width){
@@ -142,7 +142,7 @@ partial class Monitor5 {
    int x=index*width,y=47+61*index;
    int inset=Math.Max(27,(width-340)/2);
    int span=width-2*inset;
-   C.TextBlock status,amount,clock,week=null,when=null,note=null,detail=null;
+   C.TextBlock warning=null,status,amount,clock,week=null,when=null,note=null,detail=null;
    C.Border fill=null,weekly=null,pill=null;
    C.Button read=null;
    if(mini){
@@ -158,6 +158,7 @@ partial class Monitor5 {
     Label(name,start+56,103,span-85,21,true,Ink,W.TextAlignment.Left);
     pill=Box(start+55,136,162,24,"#E1F7EE",12);
     status=Label("",start+55,139,162,13,true);
+    warning=Label("",start+218,139,span-218,12,true,Muted,W.TextAlignment.Right);
     Btn("",id==0?"\uE8A7":"\uE712",start+span-33,110,34,delegate{
      if(g)a.GemMenu(a.settings);else if(c)a.MenuAt(a.actions,a.right);else Cmd(a.left)();
     },Blue,name+" · "+T("Opcije","Options"));
@@ -190,13 +191,19 @@ partial class Monitor5 {
     bool old=stamp<=0||stamp>t||(end>0 && end<=t)||(g?a.failedGem||r==null||!r.Recent(t):c?a.readFailed||t-stamp>120:t-stamp>105||!String.IsNullOrEmpty(a.s.error)||a.s.allowed==false);
     status.Text=paused?L("Pauzirano"):g&&a.waitingGem?T("Klikni Gemini Usage","Click Gemini Usage"):stamp==0?T("Nema podataka","No data available"):old?L("Poslednje poznato"):id==0?L("Ažurno"):T("Nedavno očitano","Recently read");
     status.Foreground=paused?quiet:old?Brush("#864500"):Brush("#006B4F");
+    if(old){five=-1;remaining=-1;}
+    string warn=Ui.Warning(five,a.opt.Five);
+    string weeklyWarn=Ui.Warning(remaining,a.opt.Week);
+    var color=paused?inactive:Ui.ColorFor(five,a.opt.Five);
+    var wc=paused?inactive:Ui.ColorFor(remaining,a.opt.Week);
     amount.Text=Pct(five);clock.Text=LeftTime(end-t);
-    amount.Foreground=clock.Foreground=paused?inactive:dark;
-    if(mini){amount.ToolTip=T("Nedeljno ","Weekly ")+Pct(remaining);return;}
+    amount.Foreground=color;clock.Foreground=paused?inactive:dark;
+    if(mini){if(warn!=""&&!paused){status.Text+=" · "+warn;status.Foreground=color;}amount.ToolTip=T("Nedeljno ","Weekly ")+Pct(remaining);return;}
+    warning.Text=paused?"":warn;warning.Foreground=color;
     pill.Background=Brush(paused?"#EAF0F7":old?"#FFF1D7":"#DFF7EF");
     fill.Width=span*Math.Max(0,five)/100.0;weekly.Width=span*Math.Max(0,remaining)/100.0;
-    fill.Background=weekly.Background=paused?inactive:colors[id];
-    week.Text=remaining<0?"—":Pct(remaining)+T(" preostalo"," left");
+    fill.Background=color;weekly.Background=wc;week.Foreground=wc;
+    week.Text=remaining<0?"—":Pct(remaining)+(weeklyWarn!=""&&!paused?" · "+weeklyWarn:T(" preostalo"," left"));
     when.Text=c&&a.idle?L("Čeka prvu poruku"):end>t?When(end,t):T("Vreme nije dostupno","Reset time unavailable");
     read.IsEnabled=!paused;
     note.Text=stamp==0?(g?T("Proveri prozor i URL","Check window and URL"):c?T("Otvori Claude Usage","Open Claude Usage"):T("Čekam Codex","Waiting for Codex")):T("Očitano ","Read ")+TimeOnly(stamp);

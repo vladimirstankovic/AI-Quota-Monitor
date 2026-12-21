@@ -28,7 +28,7 @@ partial class Monitor5 {
     gem=extra?new GeminiReading{Five=76,Week=75,Reset=Now()+1200,Weekly=Now()+120000,Read=Now(),Updated=Now()}:null;
     pref.Language=language;pref.Codex=mode!="claude";pref.Claude=mode!="codex";
     ApplyLanguage();
-    if(!extra && mode=="both"){Alerts(true);General(true);About(true);}
+    if(!extra && mode=="both"){Alerts(true);HistoryShots();General(true);About(true);}
     foreach(bool mini in new[]{false,true}){
      string label=language+"-"+mode+(mini?"-mini":"-full");
      if(extra)label+="-gemini";testStage=label;
