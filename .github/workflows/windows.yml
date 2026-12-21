@@ -35,28 +35,35 @@ jobs:
           path: build/previews/*.png
           if-no-files-found: error
   release:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Publish v1.0.0-beta.3-wpf.2'))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/download-artifact@v7
         with:
-          name: windows-x64-preview
           path: dist
+          github-token: ${{ github.token }}
+          run-id: 50851989270
+          name: windows-x64-preview
       - name: Create beta pre-release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v1.0.0-beta.2
+          TAG: v1.0.0-beta.3-wpf.2
         run: |
           set -euo pipefail
-          sed -E 's#\]\(\.\./README\.md#](https://github.com/${{ github.repository }}/blob/main/README.md#; s#\]\(\.\./SECURITY\.md#](https://github.com/${{ github.repository }}/blob/main/SECURITY.md#' docs/BETA-2.md > notes.md
-          ls -l dist
+          sed -E 's#\]\(\.\./README\.md#](https://github.com/${{ github.repository }}/blob/main/README.md#; s#\]\(\.\./SECURITY\.md#](https://github.com/${{ github.repository }}/blob/main/SECURITY.md#' docs/BETA-3-WPF-2.md > notes.md
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          echo 'db2d5d3774459f550697d7232313a5a0813bdc1f3c27972d78fb0af537bd8ada  AI-Quota-Monitor-1.0.0-beta.3-wpf.2-portable-x64.zip' | sha256sum -c -
+          echo '8fc770ff787bd3ab79b3e78b23d9b23077ba380cd19e260019cc9bdeb9185fb4  AI-Quota-Monitor-1.0.0-beta.3-wpf.2-setup-x64.exe' | sha256sum -c -
+          cd ..
           gh release create "$TAG" dist/* \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \

@@ -1,5 +1,3 @@
-**Beta 3 experimental branch** · Select Gemini at startup or in Settings → Providers. Save, then choose Connect on the Gemini card. Select a dedicated non-minimized single-tab browser window on https://gemini.google.com/usage in English. Keep it on that page. Reads run every minute. Optional five-minute reload uses the browser toolbar only in the background when recognized. Disable it before reusing the window. A requested reload does not confirm server freshness. Source time is approximate. No Gemini alerts or history. Reconnect after restart. The public download below is the earlier release.
-
 <div align="center">
 <img src="src/Brand.svg" width="82" alt="">
 
@@ -7,20 +5,16 @@
 
 **See how much of your AI quota remains and when it resets.**
 
-Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.1
+Windows 10/11 x64 · English / Srpski · MIT · v1.0.0-beta.3-wpf.2
 
-[Download](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) · [Windows builds](https://github.com/vladimirstankovic/AI-Quota-Monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-1.md) · [FAQ](docs/FAQ.md)
+[Download](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.3-wpf.2) · [Windows builds](https://github.com/vladimirstankovic/AI-Quota-Monitor/actions/workflows/windows.yml) · [Srpski](docs/START.txt) · [Privacy](PRIVACY.md) · [Beta notes](docs/BETA-3-WPF-2.md) · [FAQ](docs/FAQ.md)
 </div>
-
-![Windows dashboard showing ChatGPT and Claude quotas](docs/dashboard.png)
-
-*Windows build, version 1.0.0 beta 1. The two percentages belong to separate services.*
 
 ## Try the beta
 
 This is a testing build. The installer and executable are **unsigned**. Windows may show an unknown publisher warning. See the [code signing policy](CODE_SIGNING.md). The SignPath Foundation did not accept the free code signing application yet because the project is new, so releases stay unsigned for now. Check the source and file hashes before running anything. Keep Windows security protections enabled.
 
-1. Open the [v1.0.0-beta.1 release](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.1) and download the package you want under Assets. No GitHub account is needed. Also download `SHA256SUMS.txt` to verify the files.
+1. Open the [v1.0.0-beta.3-wpf.2 release](https://github.com/vladimirstankovic/AI-Quota-Monitor/releases/tag/v1.0.0-beta.3-wpf.2) and download the package you want under Assets. No GitHub account is needed. Also download `SHA256SUMS.txt` to verify the files.
 2. Pick **one** package below. Close any running monitor using **Exit** before upgrading. Clicking × normally leaves it running.
 3. Choose your language and services. Confirm the full path to your trusted Codex CLI if prompted. Neither Python nor a separate API key is required.
 
@@ -33,12 +27,13 @@ Requires .NET Framework 4.8. Use an existing provider account for live readings.
 
 ## What the numbers mean
 
-The ring shows the percentage **remaining** in the five-hour window. The bar shows the weekly balance. The timer counts down to a reported reset in local time. A timer reaching zero does not confirm a new allowance. Missing data is shown as a dash.
+The large percentage shows how much is **remaining** in the five-hour window. The lower bar shows the weekly balance. The timer counts down to a reported reset in local time. A timer reaching zero does not confirm a new allowance. Missing data is shown as a dash.
 
 | Service | How it works | Limitations |
 | --- | --- | --- |
 | ChatGPT / Codex | Checks the Codex limit bucket via the local Codex App Server about once a minute. Sign in to the official CLI with ChatGPT. [Where is codex.exe?](docs/FAQ.md#where-is-codexexe-chatgpt--codex-setup) | This is not a token counter. Other ChatGPT limits may differ by plan. |
 | Claude Desktop | Optional Windows accessibility scan of the open English **Settings → Usage** screen. | Experimental. Closed, stale or translated screens can prevent updates. |
+| Gemini (experimental) | Select Gemini, then Connect to a dedicated browser window with only the English [Usage page](https://gemini.google.com/usage) open. Reconnect after restart. | Keep the tab selected and the window unminimized. Optional five-minute reload contacts Google. No Gemini alerts or history. |
 | Claude manual | Choose **••• → Paste usage** and paste just the English usage section from Current session through This week. | A snapshot only. No Claude CLI required. |
 
 ## Keep the countdown in view
