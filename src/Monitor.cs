@@ -208,7 +208,7 @@ partial class Monitor5 : AdaptiveForm {
   tray.Icon=Icon;tray.Text=Text;tray.Visible=true;tray.DoubleClick+=delegate{OpenPanel();};
   tray.ContextMenu=new ContextMenu(new[]{new MenuItem(L("Otvori"),delegate{OpenPanel();}),new MenuItem(L("Izađi"),delegate{LeaveApp();}),new MenuItem(T("O aplikaciji","About"),delegate{About();})});
   FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!quit && e.CloseReason==CloseReason.UserClosing){if(opt.ExitX){e.Cancel=!Confirm();return;}
-   e.Cancel=true;HideToTray();}}};
+   e.Cancel=true;HideToTray();}};
   Shown+=delegate{if(hidden || opt.Hidden)Hide();Poll();};
   removeBalloon.Tick+=delegate{removeBalloon.Stop();Shell_NotifyIcon(2,ref balloon);};
   tick.Interval=1000;tick.Tick+=delegate{

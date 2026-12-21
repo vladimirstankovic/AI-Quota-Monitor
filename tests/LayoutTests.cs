@@ -12,6 +12,27 @@ partial class Monitor5 {
   var restored=serializer.Deserialize<Options>("{}");
   if(restored.SkipExitConfirmation)throw new Exception("Default ask");
   foreach(bool skip in new[]{true,false}){restored.SkipExitConfirmation=skip;restored=serializer.Deserialize<Options>(serializer.Serialize(restored));if(restored.SkipExitConfirmation!=skip)throw new Exception("Exit preference");}
+  testStage="Clear isolated history without changing the preference";
+  string oldDir=Environment.CurrentDirectory;
+  string temp=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
+  bool previousHistory=pref.History;
+  try{
+   Environment.CurrentDirectory=temp;
+   pref.History=true;
+   if(HasHistory())throw new Exception("History should be empty");
+   Record(false,40,89,Now());
+   if(!HasHistory())throw new Exception("Missing history");
+   ClearHistory();
+   if(HasHistory()||!pref.History)throw new Exception("Clear history");
+   Record(false,40,89,Now());
+   if(!HasHistory())throw new Exception("History did not resume");
+   ClearHistory();
+  }finally{
+   Environment.CurrentDirectory=oldDir;
+   pref.History=previousHistory;
+   Directory.Delete(temp,true);
+  }
+  testStage="Dialog previews";
   Directory.CreateDirectory("previews");
   Render();
   Image beforePause=pause.Image,beforeMute=mute.Image;
