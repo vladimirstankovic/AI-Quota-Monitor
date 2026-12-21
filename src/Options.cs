@@ -9,7 +9,7 @@ using Microsoft.Win32;
 public class Options {
  public bool Chat=true,Claude=true,Sound=true,Reminder=true,Low=true,Weekly=true,Reset=true,Gemini=true;
  public int Minutes=10,Five=10,Week=10;
- public bool Pin=true,Hidden,ExitX,SystemTheme,Hint;
+ public bool Pin=true,Hidden,ExitX,SkipExitConfirmation,SystemTheme,Hint;
  public int X=int.MinValue,Y;
 }
 partial class Monitor5 {
@@ -78,93 +78,6 @@ partial class Monitor5 {
   dynamic shortcut=shell.CreateShortcut(startup);
   shortcut.TargetPath=Application.ExecutablePath;shortcut.Arguments="--login";shortcut.WorkingDirectory=root;shortcut.Save();
  }
- class Page:AdaptiveForm{
-  public void Preview(){
-   FormBorderStyle=FormBorderStyle.None;
-   using(Bitmap img=new Bitmap(Width,Height)){
-    DrawToBitmap(img,ClientRectangle);
-    using(Graphics g=Graphics.FromImage(img)){
-     foreach(Control child in Controls){
-      if(child==cancel && ok.DialogResult==DialogResult.OK)continue;
-      if(!ClientRectangle.Contains(child.Bounds))throw new Exception("Bounds "+Text);
-      using(Bitmap part=new Bitmap(child.Width,child.Height)){
-       PreviewControl(child,part);g.DrawImageUnscaled(part,child.Location);
-      }
-     }
-    }
-    img.Save(Path.Combine("previews",locale+"-"+Text+".png"),System.Drawing.Imaging.ImageFormat.Png);
-   }
-  }
-  public Button ok,cancel;
-  public Page(string name,int h){
-   Text=name;Font=new Font("Segoe UI",11);ForeColor=ink;BackColor=Color.White;
-   AutoScaleMode=AutoScaleMode.None;StartPosition=FormStartPosition.CenterScreen;
-   FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=MinimizeBox=false;ClientSize=new Size(610,h);
-   cancel=Btn(L("Odustani"),336,h-58,116);cancel.DialogResult=DialogResult.Cancel;CancelButton=cancel;
-   ok=Btn(L("Sačuvaj"),462,h-58,126);ok.BackColor=blue;ok.ForeColor=Color.White;AcceptButton=ok;
-  }
-  public C Put<C>(C c,int x,int y,int w,int h) where C:Control{c.SetBounds(x,y,w,h);Controls.Add(c);return c;}
-  public Button Btn(string t,int x,int y,int w){
-   var b=Put(new Button{Text=t,FlatStyle=FlatStyle.Flat,ForeColor=blue,BackColor=Color.White},x,y,w,37);b.FlatAppearance.BorderColor=track;return b;
-  }
-  public void Section(string t,int y){Put(new Label{Text="  "+t,Font=new Font(Font,FontStyle.Bold),BackColor=baseBg,TextAlign=ContentAlignment.MiddleLeft},20,y,570,32);}
-  public CheckBox Box(string text,int y,bool value,int x=30,int w=540){CheckBox b=w==540?new Toggle():new CheckBox();b.Text=text;b.Checked=value;return Put(b,x,y,w,35);}
-  public ComboBox Pick(int y,string[] items,int i){
-   var box=Put(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList},353,y,226,32);box.Items.AddRange(items);box.SelectedIndex=Math.Max(0,i);return box;
-  }
- }
- void General(bool preview=false){
-  using(var p=new Page(T("Opšta podešavanja","General settings"),510)){
-   p.Section(T("Pokretanje i zatvaranje","Startup and closing"),16);
-   var login=p.Box(T("Pokreni pri prijavi u Windows","Start at sign-in"),55,!Portable() && File.Exists(startup));login.Enabled=!Portable();
-   var hidden=p.Box(T("Pokreni u sistemskoj traci","Start in the system tray"),95,opt.Hidden);
-   p.Put(new Label{Text=T("Klik na X","Close button")},30,145,290,28);
-   var exit=p.Pick(142,new[]{T("Sakrij u sistemsku traku","Hide in system tray"),T("Potvrdi izlazak","Confirm exit")},opt.ExitX?1:0);
-   p.Section(T("Izgled","Appearance"),190);
-   p.Put(new Label{Text=T("Tema","Theme")},30,240,290,30);
-   var theme=p.Pick(236,new[]{T("Svetla","Light"),T("Sistemska","System")},opt.SystemTheme?1:0);
-   var top=p.Box(L("Mini prikaz uvek na vrhu"),280,pinned);
-   p.Section(T("Privatnost","Privacy"),326);
-   var hist=p.Box(T("Čuvaj istoriju potrošnje na ovom računaru","Save usage history on this computer"),370,pref.History);
-   p.Btn(T("Vrati podrazumevana podešavanja","Restore defaults"),20,452,298).Click+=delegate{
-    if(MessageBox.Show(p,T("Vrati opšta podešavanja? Istorija i servisi ostaju sačuvani.","Restore general defaults? History and services will be kept."),p.Text,MessageBoxButtons.OKCancel,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.OK)return;
-    login.Checked=!Portable();hidden.Checked=hist.Checked=false;top.Checked=true;exit.SelectedIndex=theme.SelectedIndex=0;
-   };
-   p.ok.Click+=delegate{
-    try{
-     Startup(login.Checked);pref.History=hist.Checked;WriteJson(config,pref);
-     opt.Hidden=hidden.Checked;opt.ExitX=exit.SelectedIndex==1;opt.SystemTheme=theme.SelectedIndex==1;pinned=opt.Pin=top.Checked;
-     if(Store()){Render();p.Close();}
-    }catch{MessageBox.Show(L("Nije moguće sačuvati podešavanja."));}
-   };
-   if(preview)p.Preview();else p.ShowDialog(this);
-  }
- }
- void About(bool preview=false){
-  using(var p=new Page(T("O aplikaciji","About"),415)){
-   p.Icon=Icon;
-   p.Paint+=delegate(object sender,PaintEventArgs e){Brand(e.Graphics,24,22,66);};
-   p.Put(new Label{Text="AI Quota Monitor",Font=new Font("Segoe UI",19,FontStyle.Bold)},102,17,465,42);
-   p.Put(new Label{Text=T("Verzija","Version")+" 1.0.0 · Beta 3 · WPF  ·  "+T("Besplatna aplikacija","Free application" )},104,63,465,32);
-   p.Put(new Label{Text=T("Pratite preostale kvote i vreme obnove limita za ChatGPT, Codex i Claude na jednom mestu.","Monitor remaining quotas and reset times for ChatGPT, Codex and Claude in one place.")},24,112,555,58);
-   p.Section(T("Privatnost","Privacy"),175);
-   p.Put(new Label{Text=T("Aplikacija ne šalje poruke AI modelima. Ako uključite istoriju, podaci se čuvaju na ovom računaru.","No prompts are sent to AI models. Optional usage history is stored locally on this computer.")},24,219,553,57);
-   p.Put(new Label{Text="© 2026 Vladimir Stanković\n"+T("Nezavisan projekat bez veze sa kompanijama OpenAI i Anthropic.","Independent project unaffiliated with OpenAI or Anthropic."),ForeColor=sub},24,280,563,65);
-   const string url="https://github.com/vladimirstankovic/AI-Quota-Monitor";
-   p.Btn("GitHub ↗",24,357,110).Click+=delegate{Process.Start(url);};
-   p.Btn(T("Prijavi problem","Report issue")+" ↗",142,357,170).Click+=delegate{Process.Start(url+"/issues");};
-   p.cancel.Visible=false;p.ok.Text=T("Zatvori","Close");p.ok.DialogResult=DialogResult.OK;if(preview)p.Preview();else p.ShowDialog(this);
-  }
- }
- bool Confirm(){
-  using(var p=new Page(T("Da li želite da zatvorite aplikaciju?","Exit AI Quota Monitor?"),169)){
-   p.Put(new Label{Text=T("Praćenje kvota i obaveštenja biće zaustavljeni dok ponovo ne pokrenete aplikaciju.","Quota monitoring and notifications will stop until you reopen the application.")},28,24,550,74);
-   p.cancel.Text=T("Ne","No");p.cancel.BackColor=blue;p.cancel.ForeColor=Color.White;
-   p.ok.Text=T("Da, izađi","Yes, exit");p.ok.ForeColor=Color.Firebrick;p.ok.BackColor=Color.White;p.ok.DialogResult=DialogResult.OK;
-   p.AcceptButton=p.cancel;p.ActiveControl=p.cancel;return p.ShowDialog()==DialogResult.OK;
-  }
- }
- void LeaveApp(){if(Confirm()){quit=true;Close();}}
 }
 partial class Monitor5 {
  class Toggle:CheckBox{

@@ -232,6 +232,14 @@ partial class Monitor5 {
   if(pref.Claude && tips.GetToolTip(right)!=ReadDetails())tips.SetToolTip(right,ReadDetails());
   Invalidate();
  }
+ const string HistoryFile="history.tsv";
+ bool HasHistory(){
+  try{return File.Exists(HistoryFile) && new FileInfo(HistoryFile).Length>0;}catch{return false;}
+ }
+ void ClearHistory(){
+  File.Delete(HistoryFile);
+  previousA=previousB="";
+ }
  string previousA="",previousB="";
  void Record(bool c,int a,int b,long time){
   if(!pref.History)return;
@@ -239,7 +247,7 @@ partial class Monitor5 {
   string value=(c?"Claude":"ChatGPT")+"\t"+Pct(a)+"\t"+Pct(b);
   if(value==(c?previousB:previousA))return;
   try{
-   const string file="history.tsv";
+   const string file=HistoryFile;
    if(File.Exists(file) && new FileInfo(file).Length>260000){
     string[] rows=File.ReadAllLines(file);
     File.WriteAllLines(file,new List<string>(rows).GetRange(rows.Length/2,rows.Length-rows.Length/2));

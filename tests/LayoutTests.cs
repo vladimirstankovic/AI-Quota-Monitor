@@ -7,6 +7,11 @@ using System.Collections.Generic;
 partial class Monitor5 {
  void PreviewTest(){
   string previous=locale;
+  if(NeedsExitPrompt(true,false,true)||NeedsExitPrompt(false,true,false)||!NeedsExitPrompt(false,true,true)||!NeedsExitPrompt(false,false,false))throw new Exception("Exit conditions");
+  var serializer=new System.Web.Script.Serialization.JavaScriptSerializer();
+  var restored=serializer.Deserialize<Options>("{}");
+  if(restored.SkipExitConfirmation)throw new Exception("Default ask");
+  foreach(bool skip in new[]{true,false}){restored.SkipExitConfirmation=skip;restored=serializer.Deserialize<Options>(serializer.Serialize(restored));if(restored.SkipExitConfirmation!=skip)throw new Exception("Exit preference");}
   Directory.CreateDirectory("previews");
   Render();
   Image beforePause=pause.Image,beforeMute=mute.Image;
@@ -28,7 +33,8 @@ partial class Monitor5 {
     gem=extra?new GeminiReading{Five=76,Week=75,Reset=Now()+1200,Weekly=Now()+120000,Read=Now(),Updated=Now()}:null;
     pref.Language=language;pref.Codex=mode!="claude";pref.Claude=mode!="codex";
     ApplyLanguage();
-    if(!extra && mode=="both"){Alerts(true);HistoryShots();General(true);About(true);}
+    if(!extra && mode=="both"){Alerts(true);HistoryShots();General(true);About(true);
+     foreach(bool hasTray in new[]{false,true})foreach(bool check in new[]{false,true})Confirm(true,true,hasTray,check);}
     foreach(bool mini in new[]{false,true}){
      string label=language+"-"+mode+(mini?"-mini":"-full");
      if(extra)label+="-gemini";testStage=label;

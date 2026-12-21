@@ -47,7 +47,7 @@ partial class Monitor5 {
     using(Font strong=new Font("Segoe UI",17,FontStyle.Bold,GraphicsUnit.Pixel))
     using(Font heading=new Font("Segoe UI",25,FontStyle.Bold,GraphicsUnit.Pixel)){
     f.Font=normal;f.StartPosition=FormStartPosition.CenterScreen;
-    f.AutoScaleMode=AutoScaleMode.None;f.ClientSize=new Size(648,618);
+    f.AutoScaleMode=AutoScaleMode.None;f.ClientSize=new Size(648,570);
     f.BackColor=baseBg;f.ForeColor=ink;f.FormBorderStyle=FormBorderStyle.FixedDialog;
     f.MaximizeBox=f.MinimizeBox=false;f.Icon=Icon;
     bool openGem=false;
@@ -62,7 +62,7 @@ partial class Monitor5 {
     string cli=preview?@"C:\Programs\Codex\codex.exe":String.IsNullOrEmpty(pref.Cli)?Preferences.FindCli():pref.Cli;
     LinkLabel location=new LinkLabel{LinkColor=blue,ActiveLinkColor=ink,TextAlign=ContentAlignment.MiddleLeft};
     Button browse=new Button(),ok=new Button(),cancel=new Button{DialogResult=DialogResult.Cancel};
-    CheckBox scan=new CheckBox{Checked=pref.Scan},hist=new Toggle{Checked=pref.History};
+    CheckBox scan=new CheckBox{Checked=pref.Scan};
     Label msg=new Label{ForeColor=sub};
     Label brand=new Label{Text="AI Quota Monitor",Font=strong};
     Label ver=new Label{ForeColor=sub};
@@ -75,18 +75,18 @@ partial class Monitor5 {
     add(title,21,16,427,39);add(intro,23,60,431,28);
     if(initial){add(caption,460,18,163,22);add(lang,461,43,163,30);}
     else{
-     f.ClientSize=new Size(648,688);
+     f.ClientSize=new Size(648,640);
      var gemBtn=new Button{Text=T("Sačuvaj i podesi…","Save & configure…").Replace("&","&&"),FlatStyle=FlatStyle.Flat,ForeColor=blue,BackColor=Color.White};
      var tag=new Label{Text=T("Eksperimentalno","Experimental"),ForeColor=Hex("784600"),BackColor=Hex("FFF0CF"),TextAlign=ContentAlignment.MiddleCenter};
-     add(new Label{Text="Gemini",Font=strong},42,483,128,31);add(tag,176,481,149,28);add(gemBtn,426,478,176,34);
+     add(new Label{Text="Gemini",Font=strong},42,393,128,31);add(tag,176,391,149,28);add(gemBtn,426,388,176,34);
      gemBtn.Click+=delegate{ok.PerformClick();openGem=f.DialogResult==DialogResult.OK;};
     }
     add(a,96,112,510,31);add(desc,95,147,505,23);
     add(location,95,175,378,32);add(browse,480,174,122,34);
     add(b,96,245,510,31);add(badge,380,248,148,26);badge.BringToFront();
     add(manual,95,279,512,24);add(scan,98,305,513,31);
-    add(hist,42,373,560,29);add(msg,59,405,539,42);
-    add(cancel,321,initial?483:553,118,41);add(ok,451,initial?483:553,173,41);
+    add(msg,31,initial?375:460,590,44);msg.BackColor=baseBg;
+    add(cancel,321,initial?435:510,118,41);add(ok,451,initial?435:510,173,41);
     foreach(Button btn in new[]{browse,cancel,ok}){
      btn.FlatStyle=FlatStyle.Flat;btn.FlatAppearance.BorderColor=btn==ok?blue:Hex("BCCFE7");
      btn.BackColor=btn==ok?blue:Color.White;btn.ForeColor=btn==ok?Color.White:blue;
@@ -97,7 +97,8 @@ partial class Monitor5 {
      Brand(g,22,10,52);
      g.TranslateTransform(0,67);
      foreach(int y in new[]{100,233,361}){
-      int h=y==100?120:y==233?115:97;
+      if(y==361 && initial)continue;
+      int h=y==100?120:y==233?115:87;
       Round(g,(y==100 && a.Checked)||(y==233 && b.Checked)?Hex("87B5EB"):Hex("CFDFF1"),22,y,604,h,15);
       Round(g,Color.White,23,y+1,602,h-2,14);
      }
@@ -119,7 +120,7 @@ partial class Monitor5 {
      badge.Text=sr?"Eksperimentalno":"Experimental";
      manual.Text=sr?"Podatke možeš uneti ručno ili očitati iz Claude Desktopa.":"Enter usage manually or read it from Claude Desktop.";
      scan.Text=L("Očitavaj otvoreni Claude Desktop → Settings → Usage");scan.Enabled=b.Checked;
-     hist.Text=L("Čuvaj lokalnu istoriju promena procenata");
+
      msg.Text=sr?"Aplikacija ne šalje poruke modelima. Istorija ostaje na ovom računaru.":"The app sends no prompts to models. Usage history stays on this PC.";
      ok.Text=initial?(sr?"Pokreni praćenje":"Start monitoring"):L("Sačuvaj");
      ok.Enabled=a.Checked||b.Checked;ok.BackColor=ok.Enabled?blue:track;
@@ -151,14 +152,14 @@ partial class Monitor5 {
        using(Bitmap image=new Bitmap(f.Width,f.Height)){
         f.DrawToBitmap(image,new Rectangle(Point.Empty,f.Size));
         using(Graphics canvas=Graphics.FromImage(image)){
-         foreach(Control child in new Control[]{brand,ver,title,intro,caption,lang,a,desc,location,browse,b,manual,scan,hist,msg,cancel,ok,badge}){
+         foreach(Control child in new Control[]{brand,ver,title,intro,caption,lang,a,desc,location,browse,b,manual,scan,msg,cancel,ok,badge}){
           using(Bitmap part=new Bitmap(child.Width,child.Height)){
            PreviewControl(child,part);
            canvas.DrawImageUnscaled(part,child.Location);
           }
          }
         }
-        using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,618),image.PixelFormat))
+        using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,570),image.PixelFormat))
          client.Save(Path.Combine("previews",locale+"-setup.png"),System.Drawing.Imaging.ImageFormat.Png);
        }
       }
@@ -176,7 +177,7 @@ partial class Monitor5 {
      if(a.Checked && (!pref.Codex || !String.Equals(pref.Cli,cli,StringComparison.OrdinalIgnoreCase)) &&
         MessageBox.Show(f,T("Pokretati ovaj program za proveru kvote? Potvrdi samo ako je ovo zvanični Codex CLI.","Run this program for quota checks? Confirm only if this is the official Codex CLI.")+Environment.NewLine+cli,
         "Codex CLI",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
-     Preferences next=new Preferences{Code=pref.Code,Language=locale,Codex=a.Checked,Claude=b.Checked,Scan=b.Checked && scan.Checked,History=hist.Checked,Cli=a.Checked?cli:""};
+     Preferences next=new Preferences{Code=pref.Code,Language=locale,Codex=a.Checked,Claude=b.Checked,Scan=b.Checked && scan.Checked,History=pref.History,Cli=a.Checked?cli:""};
      try{
       File.WriteAllText(config+".tmp",new JavaScriptSerializer().Serialize(next));
       if(File.Exists(config))File.Replace(config+".tmp",config,null);else File.Move(config+".tmp",config);

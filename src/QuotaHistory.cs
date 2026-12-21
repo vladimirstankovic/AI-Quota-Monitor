@@ -46,8 +46,8 @@ partial class Monitor5 {
   return a;
  }
  static List<Reading> ReadRows(DateTime today){
-  if(!File.Exists("history.tsv"))return new List<Reading>();
-  return File.ReadLines("history.tsv",Encoding.UTF8).Select(Reading.Parse).Where(r=>r!=null && r.Time.Date>=today.AddDays(-29)&&r.Time.Date<=today).Reverse().OrderByDescending(r=>r.Time).ToList();
+  if(!File.Exists(HistoryFile))return new List<Reading>();
+  return File.ReadLines(HistoryFile,Encoding.UTF8).Select(Reading.Parse).Where(r=>r!=null && r.Time.Date>=today.AddDays(-29)&&r.Time.Date<=today).Reverse().OrderByDescending(r=>r.Time).ToList();
  }
  static string[] Headers(){return new[]{T("Vreme očitavanja","Reading time"),T("Servis","Service"),T("Preostalo za 5 h","5-hour left"),T("Preostalo nedeljno","Weekly left")};}
  static void ExportRows(string file,IEnumerable<Reading> rows){

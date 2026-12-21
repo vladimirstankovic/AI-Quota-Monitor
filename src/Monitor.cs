@@ -189,6 +189,10 @@ partial class Monitor5 : AdaptiveForm {
   }finally{busy=false;Save();if(Visible)Render();}
  }
  void OpenPanel(){Show();WindowState=FormWindowState.Normal;Activate();Render();}
+ void HideToTray(){
+  Hide();
+  if(!opt.Hint && !s.muted){opt.Hint=true;Store();Notify("AI Quota Monitor",T("Aplikacija nastavlja rad u sistemskoj traci.","The app is still running in the system tray."));}
+ }
  Monitor5(bool hidden,bool testOnly=false){
   try{if(File.Exists(state))s=new JavaScriptSerializer().Deserialize<Snapshot>(File.ReadAllText(state))??new Snapshot();}catch{s.paused=true;}
   try{if(!testOnly && File.Exists(optionsFile))opt=new JavaScriptSerializer().Deserialize<Options>(File.ReadAllText(optionsFile))??new Options();}catch{Log("Options read failed");}
@@ -204,11 +208,11 @@ partial class Monitor5 : AdaptiveForm {
   tray.Icon=Icon;tray.Text=Text;tray.Visible=true;tray.DoubleClick+=delegate{OpenPanel();};
   tray.ContextMenu=new ContextMenu(new[]{new MenuItem(L("Otvori"),delegate{OpenPanel();}),new MenuItem(L("Izađi"),delegate{LeaveApp();}),new MenuItem(T("O aplikaciji","About"),delegate{About();})});
   FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!quit && e.CloseReason==CloseReason.UserClosing){if(opt.ExitX){e.Cancel=!Confirm();return;}
-   e.Cancel=true;Hide();
-   if(!opt.Hint && !s.muted){opt.Hint=true;Store();Notify("AI Quota Monitor",T("Aplikacija nastavlja rad u sistemskoj traci.","The app is still running in the system tray."));}}};
+   e.Cancel=true;HideToTray();}}};
   Shown+=delegate{if(hidden || opt.Hidden)Hide();Poll();};
   removeBalloon.Tick+=delegate{removeBalloon.Stop();Shell_NotifyIcon(2,ref balloon);};
   tick.Interval=1000;tick.Tick+=delegate{
+
    if(File.Exists("update.exit") && !busy && !scanning){quit=true;Close();return;}
    if(File.Exists("show.flag")){try{File.Delete("show.flag");OpenPanel();}catch{}}
    Poll();

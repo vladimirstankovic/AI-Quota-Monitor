@@ -73,4 +73,20 @@
    </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
+ <Style x:Key="ExitCheck" TargetType="CheckBox">
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+   <Border Name="ring" Background="Transparent" BorderThickness="2" CornerRadius="5" BorderBrush="Transparent" Padding="3">
+    <StackPanel Orientation="Horizontal">
+     <Border Name="box" Width="18" Height="18" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="4">
+      <Path Name="tick" Data="M3,8 L7,12 14,4" StrokeThickness="2" Stroke="White"/>
+     </Border>
+     <ContentPresenter VerticalAlignment="Center" Margin="9,0,0,0"/>
+    </StackPanel>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="Background" Value="{StaticResource Blue}"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="BorderBrush" Value="{StaticResource Focus}"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
 </ResourceDictionary>
