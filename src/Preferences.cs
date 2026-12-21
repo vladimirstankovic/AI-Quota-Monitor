@@ -35,7 +35,7 @@ partial class Monitor5 {
  Preferences pref=new Preferences();
  const string config="preferences.json";
  bool editing;
- bool Configure(bool preview=false){
+ bool Configure(bool preview=false,bool providersPreview=false){
   if(editing || busy || scanning){
    MessageBox.Show(L("Sačekaj završetak provere i pokušaj ponovo."));return false;
   }
@@ -51,7 +51,7 @@ partial class Monitor5 {
     f.BackColor=baseBg;f.ForeColor=ink;f.FormBorderStyle=FormBorderStyle.FixedDialog;
     f.MaximizeBox=f.MinimizeBox=false;f.Icon=Icon;
     bool openGem=false;
-    bool initial=preview || !(pref.Claude || pref.Codex);
+    bool initial=preview?!providersPreview:!(pref.Claude || pref.Codex);
     ComboBox lang=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Language / Jezik"};
     lang.Items.AddRange(new object[]{"English","Srpski (latinica)"});
     Label title=new Label{Font=heading},intro=new Label{ForeColor=sub},caption=new Label{ForeColor=sub};
@@ -144,6 +144,7 @@ partial class Monitor5 {
       a.Checked=false;b.Checked=true;if(!ok.Enabled||!scan.Enabled)throw new Exception("Claude only");
       a.Checked=true;
       foreach(int index in new[]{0,1}){
+       if(providersPreview && index!=(original=="sr"?1:0))continue;
        lang.SelectedIndex=index;
        foreach(Control c in f.Controls){
         if(!f.ClientRectangle.Contains(c.Bounds))throw new Exception("Setup bounds");
@@ -152,15 +153,19 @@ partial class Monitor5 {
        using(Bitmap image=new Bitmap(f.Width,f.Height)){
         f.DrawToBitmap(image,new Rectangle(Point.Empty,f.Size));
         using(Graphics canvas=Graphics.FromImage(image)){
-         foreach(Control child in new Control[]{brand,ver,title,intro,caption,lang,a,desc,location,browse,b,manual,scan,msg,cancel,ok,badge}){
+         foreach(Control child in f.Controls){
+          if(child==badge)continue;
           using(Bitmap part=new Bitmap(child.Width,child.Height)){
            PreviewControl(child,part);
            canvas.DrawImageUnscaled(part,child.Location);
           }
          }
+         using(Bitmap part=new Bitmap(badge.Width,badge.Height)){
+          PreviewControl(badge,part);canvas.DrawImageUnscaled(part,badge.Location);
+         }
         }
-        using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,570),image.PixelFormat))
-         client.Save(Path.Combine("previews",locale+"-setup.png"),System.Drawing.Imaging.ImageFormat.Png);
+        using(Bitmap client=image.Clone(new Rectangle(f.PointToScreen(Point.Empty).X-f.Left,f.PointToScreen(Point.Empty).Y-f.Top,648,initial?570:640),image.PixelFormat))
+         client.Save(Path.Combine("previews",locale+(initial?"-setup.png":"-providers.png")),System.Drawing.Imaging.ImageFormat.Png);
        }
       }
       return true;

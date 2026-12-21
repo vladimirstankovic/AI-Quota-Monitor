@@ -90,7 +90,7 @@ partial class Monitor5 {
   var renewed=toggle(T("Obavesti me nakon obnove petočasovnog limita","Notify me after the 5-hour limit resets"),18,463,444,opt.Reset);
   Ui.Put(p,new Border{Background=Ui.B("Track")},24,520,562,1);
   var test=Ui.Button(p,T("Probno obaveštenje","Test notification"),18,546,160,()=>Notify("AI Quota Monitor",T("Probno obaveštenje","Test notification"),sound.IsChecked==true),false,true);
-  Ui.Button(p,L("Odustani"),333,546,148,()=>w.Close()).IsCancel=true;
+  Ui.Button(p,L("Odustani"),333,546,119,()=>w.Close()).IsCancel=true;
   Ui.Button(p,L("Sačuvaj"),461,546,131,()=>{
    opt.Chat=chat.IsChecked==true;opt.Claude=claude.IsChecked==true;opt.Gemini=google.IsChecked==true;
    opt.Sound=sound.IsChecked==true;opt.Reminder=rem.IsChecked==true;opt.Low=low.IsChecked==true;opt.Weekly=weekly.IsChecked==true;opt.Reset=renewed.IsChecked==true;
@@ -173,14 +173,20 @@ partial class Monitor5 {
    ask.IsChecked=top.IsChecked=true;exit.SelectedIndex=theme.SelectedIndex=0;
   },false,true);
   Ui.Button(p,L("Odustani"),333,501,119,()=>w.Close()).IsCancel=true;
-  Ui.Button(p,L("Sačuvaj"),461,501,131,delegate{
+  var saveGeneral=Ui.Button(p,L("Sačuvaj"),461,501,131,delegate{
    try{
     Startup(login.IsChecked==true);pref.History=hist.IsChecked==true;WriteJson(config,pref);
     opt.Hidden=hidden.IsChecked==true;opt.ExitX=exit.SelectedIndex==1;opt.SystemTheme=theme.SelectedIndex==1;
     opt.SkipExitConfirmation=ask.IsChecked!=true;pinned=opt.Pin=top.IsChecked==true;
     if(Store()){TopMost=small&&pinned;Render();w.Close();}
    }catch{MessageBox.Show(w,L("Nije moguće sačuvati podešavanja."));}
-  },true).IsDefault=true;
+  },true);
+  saveGeneral.IsDefault=true;
+  w.PreviewKeyDown+=(sender,e)=>{
+   if(e.Key==Key.Enter&&!exit.IsDropDownOpen&&!theme.IsDropDownOpen){
+    e.Handled=true;saveGeneral.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   }
+  };
   if(preview){
    clear.IsEnabled=false;Ui.Shot(p,"general-default-empty");
    clear.IsEnabled=true;hist.IsChecked=true;Ui.Shot(p,"general-history");
